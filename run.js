@@ -1,13 +1,26 @@
 ﻿const ground=402, playerX=100
 function newRun(){
  return {distance:0,bones:0,speed:300,level:0,boost:0,height:0,vy:0,grounded:true,
-  buffer:0,items:[],platforms:[],next:430,dead:false,sparks:[]}
+  slide:0,dash:0,dashed:false,sequence:0,buffer:0,items:[],platforms:[],next:430,dead:false,sparks:[]}
 }
 // Ten scrolling units per meter. Keep increasing toward 600 units/sec.
 function speedAt(level){return 300+300*level/(level+6)}
 function spawn(r,random){
  const x=r.next
  const speed=speedAt(Math.floor(x/10000))
+ const index=r.sequence++
+ const roll=random()
+ const kind=index===1?'branch':index===2?'thorns':index<4?'log':roll<.2?'branch':roll<.42?'thorns':'log'
+ if(kind!=='log'){
+  const low=kind==='branch'
+  const half=low?52:speed*.33
+  r.items.push({x,kind,half,height:low?190:74})
+  for(let i=-2;i<=2;i++){
+   r.items.push({kind:'bone',x:x+i*half*.41,height:low?21:178-i*i*5})
+  }
+  r.next+=speed*(2.1+random()*.38)
+  return
+ }
  const high=random()<.4
  r.items.push({x,kind:high?'stump':'log',height:high?65:43})
  const coin=(offset,height)=>r.items.push({kind:'bone',x:x+offset,height})
@@ -28,11 +41,23 @@ function spawn(r,random){
   }
  }
  if(random()<.75)coin(speed*(.94+random()*.1),32+random()*18)
- r.next+=Math.max(485,speed*(1.58+random()*.45))
+ r.next+=Math.max(485,speed*(1.96+random()*.45))
+}
+function slide(r){
+ if(r.grounded&&!r.slide&&!r.dead){r.slide=.8;r.buffer=0}
+}
+function dash(r){
+ if(!r.grounded&&!r.dashed&&!r.dead){
+  r.dash=.2
+  r.dashed=true
+ }
 }
 function advance(r,dt,random=Math.random){
  if(r.dead)return
- r.distance+=r.speed*dt
+ const rushing=r.dash>0
+ r.distance+=r.speed*(dt+1.5*Math.min(dt,r.dash))
+ r.dash=Math.max(0,r.dash-dt)
+ r.slide=Math.max(0,r.slide-dt)
  const level=Math.floor(r.distance/10000)
  r.boost=Math.max(0,r.boost-dt)
  if(level!==r.level){
@@ -42,18 +67,18 @@ function advance(r,dt,random=Math.random){
  }
  while(r.next<r.distance+1350)spawn(r,random)
  r.platforms=r.platforms.filter(p=>p.end>r.distance-170)
- if(r.buffer>0&&r.grounded){r.vy=810;r.buffer=0}
+ if(r.buffer>0&&r.grounded){r.vy=810;r.buffer=0;r.slide=0}
  r.buffer=Math.max(0,r.buffer-dt)
  const previous=r.height
- r.vy-=2040*dt
- r.height+=r.vy*dt
+ if(!rushing){r.vy-=2040*dt;r.height+=r.vy*dt}
  r.grounded=false
  // Only catch the paws when crossing a surface from above.
  let floor=0
  for(const p of r.platforms){
   if(r.distance>=p.start&&r.distance<=p.end&&previous>=p.height)floor=Math.max(floor,p.height)
  }
- if(r.height<=floor){r.height=floor;r.vy=0;r.grounded=true}
+ if(r.height<=floor){r.height=floor;r.vy=0;r.grounded=true;r.dashed=false}
+ else r.slide=0
  for(const item of r.items){
   const dx=item.x-r.distance
   if(item.kind==='bone'){
@@ -61,9 +86,13 @@ function advance(r,dt,random=Math.random){
     item.taken=true;r.bones++
     r.sparks.push({x:item.x,height:item.height,age:0})
    }
+  }else if(item.kind==='branch'){
+   if(Math.abs(dx)<item.half+24&&!r.slide&&r.height<item.height)r.dead=true
+  }else if(item.kind==='thorns'){
+   if(Math.abs(dx)<item.half+20&&r.height<item.height)r.dead=true
   }else if(Math.abs(dx)<48&&r.height<item.height-5)r.dead=true
  }
  for(const s of r.sparks)s.age+=dt
  r.sparks=r.sparks.filter(s=>s.age<.38)
- r.items=r.items.filter(i=>!i.taken&&i.x>r.distance-190)
+ r.items=r.items.filter(i=>!i.taken&&i.x+(i.half||0)>r.distance-190)
 }

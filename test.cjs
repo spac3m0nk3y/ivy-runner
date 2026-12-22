@@ -1,12 +1,22 @@
 ﻿const assert=require('node:assert/strict')
-const {newRun,advance}=new Function(require('node:fs').readFileSync('run.js','utf8')+';return {newRun,advance}')()
+const {newRun,advance,slide,dash}=new Function(require('node:fs').readFileSync('run.js','utf8')+';return {newRun,advance,slide,dash}')()
 const r=newRun()
 for(let i=0;i<240;i++)advance(r,1/120)
 assert(r.dead)
+function play(r,item){
+ if(!item)return
+ const lead=(item.x-r.distance)/r.speed
+ if(item.kind==='branch'){
+  if(lead<.43)slide(r)
+ }else if(item.kind==='thorns'){
+  if(lead<.67&&r.grounded)r.buffer=.13
+  if(lead<.34)dash(r)
+ }else if(lead<.39)r.buffer=.13
+}
 const runner=newRun()
 for(let i=0;i<120*180;i++){
  const next=runner.items.find(item=>item.kind!=='bone'&&item.x>runner.distance)
- if(next&&next.x-runner.distance<runner.speed*.39)runner.buffer=.13
+ play(runner,next)
  advance(runner,1/120,()=>0)
  assert(!runner.dead)
 }
@@ -69,7 +79,7 @@ for(const level of [0,3,12,100]){
  dog.next=dog.distance+430
  for(let i=0;i<120*180;i++){
   const hazard=dog.items.find(item=>item.kind!=='bone'&&item.x>dog.distance)
-  if(hazard&&hazard.x-dog.distance<dog.speed*.39)dog.buffer=.13
+  play(dog,hazard)
   advance(dog,1/120,random)
   assert(!dog.dead)
   if(dog.grounded&&dog.height)heights.add(dog.height)
@@ -94,3 +104,29 @@ elevated.buffer=.13
 advance(elevated,1/120)
 assert(elevated.height>122&&!elevated.grounded)
 console.log('Random courses, all ledge heights, elevated jumps and milestone burst passed')
+for(const kind of ['branch','thorns']){
+ for(const useMove of [true,false]){
+  const state=newRun()
+  state.next=2500
+  state.items=[{kind,x:201,half:kind==='branch'?52:99,height:kind==='branch'?190:74}]
+  for(let i=0;i<180;i++){
+   if(useMove)play(state,state.items[0])
+   else if(i===0&&kind==='thorns')state.buffer=.13
+   advance(state,1/120)
+  }
+  assert.equal(state.dead,!useMove)
+ }
+}
+const airborne=newRun();airborne.next=2500
+dash(airborne);assert(!airborne.dash)
+airborne.buffer=.13
+for(let i=0;i<35;i++)advance(airborne,1/120)
+slide(airborne);assert(!airborne.slide)
+dash(airborne)
+const altitude=airborne.height
+for(let i=0;i<24;i++)advance(airborne,1/120)
+assert.equal(airborne.height,altitude)
+advance(airborne,1/120);dash(airborne);assert(!airborne.dash)
+for(let i=0;i<75;i++)advance(airborne,1/120)
+assert(airborne.grounded&&!airborne.dashed)
+console.log('Slide clearance, dash clearance, move restrictions and landing recharge passed')

@@ -25,6 +25,10 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:22px
 #best{color:#ffda57}
 @media(max-width:650px){#park{border-radius:0}footer{justify-content:center;font-size:13px}}
 @media(max-height:530px){#park{height:96svh}footer{display:none}h1{font-size:12svh;top:5%}#caption{top:23%}#start{padding:6px 20px}#name{font-size:14px;bottom:20%}}
+#moves{position:absolute;bottom:2%;inset-inline:3%;pointer-events:none}
+#moves:not([hidden]){display:flex;justify-content:space-between}
+#moves button{font-size:14px;padding:11px 18px;background:#ffda57;touch-action:none;user-select:none}
+#moves #dash{background:#73f1e3}
 </style>
 <main>
 <div id="park">
@@ -36,10 +40,10 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:22px
 <div id="name"></div>
 <button id="start">Start run &#9654;</button>
 </div>
+<div id="moves" hidden><button id="slide">SLIDE &darr;</button><button id="dash">AIR DASH &raquo;</button></div>
 <button hidden id="pause" aria-label="Pause game">II</button>
 </div>
-<footer><span>Tap or press Space to jump &nbsp; &bull; &nbsp; Collect bones and clear the logs</span><span id="best"></span></footer>
+<footer><span>Tap / Space to jump &nbsp; &bull; &nbsp; S / &darr; slide &nbsp; &bull; &nbsp; D / Shift air dash once per jump</span><span id="best"></span></footer>
 </main>
 <script src="run.js"></script><script src="park.js"></script><script src="game.js"></script>
 </html>
-

@@ -19,6 +19,7 @@ function choose(n){
 function menu(){
  const pause=mode==='paused',over=mode==='over'
  el('menu').hidden=mode==='run'
+ el('moves').hidden=mode!=='run'
  el('pause').hidden=mode!=='run'
  el('pick').hidden=pause
  el('pick').style.display=pause?'none':'flex'
@@ -41,7 +42,18 @@ el('next').onclick=()=>choose(1)
 el('start').onclick=start
 el('pause').onclick=pause
 canvas.onpointerdown=e=>{e.preventDefault();if(mode==='run')run.buffer=.13}
+for(const [id,move] of [['slide',slide],['dash',dash]]){
+ el(id).onpointerdown=e=>{
+  e.preventDefault()
+  if(mode==='run')move(run)
+ }
+}
 window.onkeydown=e=>{
+ if(mode==='run'&&['ArrowDown','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){
+  e.preventDefault()
+  if(!e.repeat)(['ArrowDown','KeyS'].includes(e.code)?slide:dash)(run)
+  return
+ }
  if(e.repeat)return
  if(['Space','ArrowUp','Enter'].includes(e.code)){
   e.preventDefault()
@@ -70,7 +82,8 @@ function render(t){
  }
  for(const item of run.items){
   const x=playerX+item.x-run.distance
-  if(x>width+45)continue
+  if(x>width+45+(item.half||0))continue
+  if(item.half){specialObstacle(item,x);continue}
   if(item.kind==='bone')bone(x,ground-item.height+Math.sin(t*6+x*.02)*3,.88)
   else obstacle(x,item.height)
  }
@@ -81,13 +94,30 @@ function render(t){
   }
  }
  oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#753f2866')
- dog(selected,playerX,ground-run.height,1,run.distance*.046,!run.grounded)
+ const y=ground-run.height
+ if(run.dash)dashTrail(y)
+ if(run.slide)slidingDog(selected,y,run.slide)
+ else dog(selected,playerX,y,1,run.distance*.046,!run.grounded)
+ el('dash').style.opacity=run.dashed?'.45':'1'
+ el('slide').style.opacity=run.grounded?'1':'.5'
  if(run.boost)speedBurst(run)
  box(14,14,221,51,24,deep)
  g.font='bold 22px system-ui';g.fillStyle=white
  g.fillText(Math.floor(run.distance/10)+' m',30,47)
  bone(153,40,.8)
  g.fillStyle=white;g.fillText(run.bones,179,47)
+ // Preview hazards before they enter a narrow viewport at high speed.
+ const upcoming=run.items.find(i=>i.half&&i.x>run.distance)
+ if(upcoming){
+  const dx=upcoming.x-run.distance
+  if(dx<run.speed*1.25&&dx+playerX>width-65){
+   const low=upcoming.kind==='branch'
+   box(width-205,133,195,35,16,deep)
+   g.fillStyle=low?'#ffdb57':'#85fff3'
+   g.font='bold 16px system-ui'
+   g.fillText(low?'NEXT: SLIDE':'NEXT: JUMP + DASH',width-188,156)
+  }
+ }
 }
 let last=performance.now(),acc=0
 function frame(now){
