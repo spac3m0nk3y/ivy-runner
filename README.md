@@ -1,0 +1,12 @@
+﻿# Ivy Runner
+
+Pick Ivy the corgi, Pepper the Dalmatian, or Maple the retriever. Follow the golden bone trails over fallen logs and tree stumps as the park scrolls faster.
+
+Open index.html in a browser. No installation or build required.
+
+- Choose a dog with the arrows and select Start run.
+- Tap the park, press Space, or use the up arrow to jump.
+- Press P or use the pause button to take a break.
+- Best distance and collected bones are saved in the current browser when storage is available.
+
+Run the simulation checks with Node.js using `node test.cjs`.

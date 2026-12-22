@@ -1,0 +1,114 @@
+﻿const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
+const pups=[
+ ['Ivy','Corgi','#e98939','#ff5145','#fff3cf'],
+ ['Pepper','Dalmatian','#fff9e9','#13b8b4','#293d47'],
+ ['Maple','Retriever','#ae542c','#ffcc37','#783b2d']
+]
+const deep='#193832',white='#fff9df'
+function oval(x,y,w,h,c,stroke=0,rotation=0){
+ g.beginPath();g.ellipse(x,y,w,h,rotation,0,Math.PI*2);paint(c,stroke)
+}
+function paint(c,stroke){
+ g.fillStyle=c;g.fill()
+ if(stroke){g.lineWidth=stroke;g.strokeStyle=deep;g.stroke()}
+}
+function box(x,y,w,h,r,c,s=0){
+ g.beginPath();g.roundRect(x,y,w,h,r);paint(c,s)
+}
+function poly(points,c,s=0){
+ g.beginPath()
+ for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
+ g.closePath();paint(c,s)
+}
+function dog(id,x,y,size,phase,jumping){
+ const [, ,fur,scarf,patch]=pups[id]
+ g.save();g.translate(x,y);g.scale(size,size);g.lineJoin='round'
+ const swing=jumping?1:Math.sin(phase)
+ g.translate(0,-Math.abs(swing)*3)
+ g.save();g.translate(-28,-32);g.rotate(.4+.28*Math.sin(phase))
+ box(-33,-7,38,13,7,fur,3);oval(-28,-1,6,6,white);g.restore()
+ for(let i=0;i<4;i++){
+  g.save();g.translate(i%2?19:-22,-21)
+  g.rotate((i%2?1:-1)*(i<2&&!jumping?-1:1)*swing*.89)
+  box(-6,-4,13,23,6,i<2?'#965532':fur,3)
+  box(-6,12,17,9,5,white,2);g.restore()
+ }
+ box(-38,-48,73,36,18,fur,3)
+ oval(3,-20,23,7,white)
+ if(id===1){oval(-21,-37,9,7,patch);oval(-6,-29,5,5,patch)}
+ poly([13,-46,-23,-58,-15,-48,-27,-42,11,-39],scarf,2)
+ box(7,-54,29,31,9,scarf,3)
+ oval(24,-30,4,4,white)
+ g.translate(1,jumping?-3:Math.cos(phase)*1.5)
+ if(!id)poly([27,-65,43,-86,48,-56],fur,3)
+ box(3,-78,52,49,21,fur,3)
+ if(!id){
+  poly([7,-51,0,-89,26,-73,22,-62],fur,3)
+  poly([8,-79,12,-62,20,-71],'#ffb897')
+  oval(39,-57,6,19,white)
+ }else oval(8,-59,12,21,patch,3,.32+swing*.17)
+ if(id===1)oval(32,-60,10,12,patch)
+ oval(33,-58,4.5,6,deep);oval(34,-60,1.7,2,'white')
+ oval(23,-49,5,2.5,'#ffac85')
+ box(39,-43,12,17,6,'#ff7780',2)
+ oval(47,-45,16,10,white,2)
+ oval(59,-50,6,4.5,deep)
+ g.restore()
+}
+function bone(x,y,size){
+ g.save();g.translate(x,y);g.scale(size,size);g.rotate(-.42)
+ for(const [pad,c] of [[3,'#774020'],[1,'#ffa719'],[-1,'#ffe264']]){
+  box(-12,-5-pad,24,10+2*pad,2,c)
+  for(const a of [-1,1])for(const b of [-1,1])oval(a*12,b*5,6+pad,6+pad,c)
+ }
+ box(-10,-3,20,2,1,white);oval(-13,-6,3,2,white)
+ g.restore()
+}
+function scene(w,d){
+ const sky=g.createLinearGradient(0,0,0,390)
+ sky.addColorStop(0,'#64d5ee');sky.addColorStop(1,'#fffac7')
+ box(0,0,w,540,0,sky)
+ oval(w*.78,93,48,48,'#fff7ab')
+ function layer(spacing,speed,fn){
+  for(let i=Math.floor(d*speed/spacing)-1;i*spacing-d*speed<w+spacing;i++)fn(i*spacing-d*speed,i)
+ }
+ layer(330,.08,(x,i)=>{
+  const y=93+Math.abs(i*57%127)
+  for(const [a,b,r] of [[0,0,22],[30,-10,34],[65,0,25]])oval(x+a,y+b,r,r*.74,'#fffee5')
+ })
+ layer(235,.16,(x,i)=>oval(x,388,180,134+42*Math.cos(i*3),'#85ce9e'))
+ layer(187,.27,(x,i)=>oval(x,393,150,98+31*Math.cos(i*2),'#52af85'))
+ layer(226,.46,(x,i)=>{
+  const y=237+Math.sin(i*5)*43
+  box(x-10,y,21,180,7,'#935539')
+  oval(x,y,66,86,'#217d59')
+  oval(x-8,y-19,60,71,'#38a65d')
+  oval(x-20,y-47,39,37,'#76c857')
+  for(let j=0;j<6;j++)oval(x+44*Math.sin(j*4),y+40*Math.cos(j*5),6,7,'#ff8050')
+ })
+ layer(76,.7,(x,i)=>{
+  oval(x,382,57,42+15*Math.cos(i),'#227652')
+  box(x,340,13,64,5,'#e8a863')
+  box(x,356,77,11,1,'#ffda92')
+ })
+ box(0,390,w,150,0,'#cd7442')
+ box(0,401,w,69,0,'#ffcc81')
+ box(0,385,w,17,0,'#a6da47')
+ layer(64,1,(x,i)=>{
+  oval(x,402,34,6,'#8dcb3b')
+  oval(x,422+Math.sin(i)*9,12,3,'#eba861')
+  oval(x+28,450,5,3,'#fff0ac')
+  oval(x,510,53,46,'#418e47')
+  oval(x,496,46,34,'#7abb39')
+  for(let j=0;j<5;j++)oval(x+7*Math.cos(j*1.257),482+7*Math.sin(j*1.257),5,5,i%2?white:'#ff9967')
+  oval(x,482,5,5,'#ffd344')
+ })
+}
+function obstacle(x,h){
+ oval(x,ground,37,6,'#995732')
+ box(x-29,ground-h,58,h,10,'#93522e',3)
+ for(let i=-20;i<22;i+=14)box(x+i,ground-h+12,5,h-18,3,'#673e2a')
+ oval(x,ground-h+5,29,9,'#ffbc69',3)
+ oval(x,ground-h+5,17,5,'#c37942')
+ oval(x,ground-h+5,10,3,'#ffd092')
+}
