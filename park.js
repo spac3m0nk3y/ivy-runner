@@ -20,27 +20,40 @@ function poly(points,c,s=0){
  for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
  g.closePath();paint(c,s)
 }
-const ivySheet=typeof Image==='undefined'?null:new Image()
-if(ivySheet)ivySheet.src='ivy.png'
-// Source rectangle, followed by the body center and floor in sheet pixels.
-const ivyFrames=[
- [150,0,420,352,378,340],
- [820,0,640,352,1165,338],
- [65,353,650,307,414,659],
- [820,353,650,307,1190,646],
- [65,682,650,315,425,962],
- [820,674,650,350,1175,1006]
+const sheets=pups.map(([name])=>{
+ if(typeof Image==='undefined')return null
+ const sheet=new Image()
+ sheet.src=name.toLowerCase()+'-cel.png'
+ return sheet
+})
+// Source rectangle, body center and paw baseline for each dog.
+const dogFrames=[
+ [115,0,450,356,370,[352,345,348]],
+ [780,0,690,360,1150,[350,342,344]],
+ [20,356,718,305,410,[661,661,661]],
+ [780,361,690,306,1180,[650,648,656]],
+ [20,680,718,330,412,[976,975,980]],
+ [780,670,690,354,1170,[1012,1010,1013]]
 ]
 function dog(id,x,y,size,phase,jumping,portrait=false){
- if(id===0&&ivySheet?.naturalWidth){
+ const sheet=sheets[id]
+ if(sheet?.naturalWidth){
   const frame=portrait?0:jumping?1:2+Math.floor(phase*2/Math.PI)%4
-  const [sx,sy,w,h,cx,cy]=ivyFrames[frame]
-  const scale=portrait?.54:.255
+  const [sx,sy,w,h,cx,floor]=dogFrames[frame]
+  const cy=floor[id],scale=(portrait?.51/1.73:.245)*size
   g.save()
   g.translate(x,y)
   g.scale(scale,scale)
   g.imageSmoothingQuality='high'
-  g.drawImage(ivySheet,sx,sy,w,h,sx-cx,sy-cy,w,h)
+  // Ivy's sitting tail extends slightly below the portrait row.
+  if(id===0&&frame===0)g.drawImage(sheet,115,356,235,12,115-cx,356-cy,235,12)
+  if(id===0&&frame===2){
+   g.beginPath()
+   g.rect(sx-cx,370-cy,w,sy+h-370)
+   g.rect(355-cx,sy-cy,sx+w-355,370-sy)
+   g.clip()
+  }
+  g.drawImage(sheet,sx,sy,w,h,sx-cx,sy-cy,w,h)
   g.restore()
   return
  }
