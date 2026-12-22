@@ -127,6 +127,7 @@ function winstonFace(swing){
  oval(5,18,2.5,3,gold,1)
 }
 // Kota keeps the shared paw baseline, with a narrow waist and longer shins.
+const kotaHeadScale=.79
 function kotaBody(swing,portrait,jumping,motion){
  const fur=pups[kota][2]
  if(portrait){
@@ -154,7 +155,7 @@ function kotaBody(swing,portrait,jumping,motion){
   path(fur,0,null,[-32,-34],[-36,-48,-21,-49,-6,-46],[10,-43,18,-58,29,-51],[38,-44,31,-25,21,-26],[1,-29,-7,-33,-19,-29],[-26,-26,-31,-29,-32,-34])
   path(white,0,null,[24,-37],[30,-37,33,-40],[34,-32,27,-26,24,-27],[26,-31,23,-32,24,-37])
   legs(true)
-  g.translate(27,-46);g.rotate(jumping?-.23*swing:.04*swing);g.scale(.79,.79)
+  g.translate(27,-46);g.rotate(jumping?-.23*swing:.04*swing);g.scale(kotaHeadScale,kotaHeadScale)
  }
  kotaFace(swing)
 }
@@ -338,33 +339,52 @@ function slidingDog(id,y,remaining){
  g.translate(playerX,y)
  g.lineCap='round';g.lineJoin='round'
  if(id===kota){
-  // Tuck the paws under the chin and somersault clockwise.
-  const tuck=Math.min(1,t*12,(1-t)*12)
-  const turn=t*.65+.35*t*t*(3-2*t)
+  // Bend the spine into an arc, folding the legs without scaling the dog.
+  const tuck=Math.min(1,t*8,(1-t)*8)
+  const angle=2*Math.PI*(t*t*(3-2*t))
   g.translate(0,-25)
-  g.rotate(turn*Math.PI*2)
-  path(null,5,fur,[-14,6],[-26,-12,-9,-23,2,-18])
-  path(fur,0,null,[-17,11],[-30,-11,-3,-31,14,-14],[23,-5,11,3,5,3],[-6,-1,-2,20,-17,11])
-  path(null,6,fur,[-15,6],[-9,19,7,18,14,13])
-  path(null,5,fur,[-9,6],[-3,13,7,10,10,8])
-  oval(12,12,4,2.6,white,.8)
-  g.translate(9+11*(1-tuck),-5)
-  g.rotate(.25+1.08*tuck);g.scale(.52,.52);kotaFace(beat)
+  g.rotate(angle)
+  const open=1-tuck
+  path(null,6,fur,[-16,3],[-27,-13,-4,-24,1,-16])
+  path(null,17,fur,[-16,3],[-18,-22,15,-23,16,-1])
+  path(null,6,fur,[-16,2],[-18,15],[-1-24*open,18])
+  path(null,6,deep,[13,1],[18,13],[1+23*open,18])
+  path(null,6,fur,[-14,0],[-6,12],[-16,13+open*6])
+  path(null,6,fur,[14,-3],[17,11],[1+25*open,15])
+  oval(1+25*open,15,4,2.4,white,.7)
+  g.save()
+  g.translate(1+24*open,-5+3*open)
+  g.rotate(.12+1.59*tuck)
+  g.scale(kotaHeadScale,kotaHeadScale)
+  kotaFace(beat*.35-2*tuck)
+  g.restore()
  }else if(id===winston){
-  // Back on the ground, with opposite pairs of paws pedalling overhead.
-  path(null,5,fur,[-33,-8],[-64,-3,-62,-24,-50,-19],[-44,-15,-52,-11,-54,-15])
+  // Braced shoulders, lowered head and alternating drive from the hind legs.
+  const charge=Math.sin(t*Math.PI*10)
+  const lift=2*Math.abs(charge)
+  for(let j=0;j<3;j++){
+   const h=-12-j*11
+   path(null,2,j===1?mint:deep,[-98,h],[-70+charge*8,h-2])
+  }
+  path(null,7,fur,[-30,-28],[-62,-30,-72,-42,-57,-42],[-47,-42,-50,-34,-58,-36])
   for(const near of [false,true]){
+   const coat=near?fur:'#30343d'
    for(const side of [-1,1]){
-    const kick=side*(near?1:-1)*beat
-    const x=side*21,tip=x+side*(8+kick*7),h=-36-kick*7
-    path(null,6,near?fur:'#30343d',[x,-13],[x-side*7,-29],[tip,h],[tip+5,h+2])
+    const stride=charge*(near?1:-1)*side
+    const ankle=side*26+stride*24-6
+    const h=-4-8*Math.max(0,Math.cos(t*Math.PI*10)*(near?1:-1)*side)
+    path(null,7,coat,[side*26,-22-lift],[side*19-7,-14],[ankle,h],[ankle+6,h])
+    if(stride<-.5)oval(ankle-8,h-2,5,2,mint)
    }
    if(!near){
-    path(fur,0,null,[-39,-8],[-38,-35,-12,-20,4,-21],[38,-32,45,-10,29,-2],[12,1,-39,3,-39,-8])
-    curl(-29,-8);curl(6,-7)
+    path(fur,0,null,[-44,-25],[-44,-49,-18,-38,1,-38],[18,-38,36,-53,48,-30],[53,-13,34,-9,18,-15],[-9,-26,-38,-3,-44,-25])
+    path(null,1.5,'#30343d',[36,-36],[16,-43,14,-24,25,-20])
+    curl(-32,-27);curl(-9,-29)
    }
   }
-  g.translate(42,-20);g.rotate(-.43+.08*beat);g.scale(.72,-.72);winstonFace(beat)
+  g.translate(46+stretch*5,-20-lift*.6)
+  g.rotate(.22+.04*charge)
+  winstonFace(1.4)
  }else if(id===sadie){
   // A low lunge with one tucked knee, a trailing leg and a braced paw.
   for(let i=0;i<3;i++)path(null,1.4,deep,[-98,-12-i*9],[-78+beat*5,-12-i*9])
