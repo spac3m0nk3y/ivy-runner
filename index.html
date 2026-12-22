@@ -3,48 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ivy Runner</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#102f2b;color:#fff6da;font:700 16px system-ui;display:grid;place-items:center;min-height:100svh}
-main{width:min(1100px,100%,205svh);text-align:center}
-#park{position:relative;overflow:hidden;border-radius:22px;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;height:min(70svh,540px,112vw);box-shadow:0 8px #08241f}
-canvas{display:block;width:100%;height:100%}
-button{font:900 18px system-ui;cursor:pointer;border:0;background:#fff8db;color:#173e36;padding:11px 20px;border-radius:40px;box-shadow:0 5px #173e36;touch-action:manipulation}
-button:active{transform:translateY(3px);box-shadow:0 2px #173e36}
-#menu{position:absolute;inset:0;pointer-events:none}
-button{pointer-events:auto}
-h1{margin:0;font:1000 italic clamp(38px,8vw,88px)/1 Arial,sans-serif;letter-spacing:-.065em;color:#fff9da;-webkit-text-stroke:.11em #174337;paint-order:stroke fill;text-shadow:0 .105em #174337;position:absolute;top:10%;width:100%}
-h1 span{color:#ffdc63}
-#caption{position:absolute;top:28%;left:50%;translate:-50%;background:#fff8dbed;padding:3px 12px;border-radius:22px;white-space:nowrap;color:#19493b;font-weight:900;font-size:clamp(14px,2vw,19px)}
-#pick{position:absolute;top:53%;left:50%;transform:translate(-50%,-50%);display:flex;width:min(88%,390px);justify-content:space-between}
-#pick button{padding:0;width:48px;height:48px;font:900 32px Arial}
-#name{position:absolute;bottom:19%;left:50%;translate:-50%;white-space:nowrap;padding:2px 12px;border-radius:20px;background:#193832;font-size:16px}
-#start{position:absolute;bottom:4%;left:50%;translate:-50%;background:#ffda57;white-space:nowrap;min-width:190px}
-#pause{position:absolute;right:12px;top:12px;padding:10px 16px}
-footer{display:flex;justify-content:space-between;align-items:center;margin:22px 10px 10px;font-size:14px;gap:8px;flex-wrap:wrap}
-#best{color:#ffda57}
-@media(max-width:650px){#park{border-radius:0}footer{justify-content:center;font-size:13px}}
-@media(max-height:530px){#park{height:96svh}footer{display:none}h1{font-size:12svh;top:5%}#caption{top:23%}#start{padding:6px 20px}#name{font-size:14px;bottom:20%}}
-#moves{position:absolute;bottom:2%;inset-inline:3%;pointer-events:none}
-#moves:not([hidden]){display:flex;justify-content:space-between}
-#moves button{font-size:14px;padding:11px 18px;background:#ffda57;touch-action:none;user-select:none}
-#moves #dash{background:#73f1e3}
-
-body{background:#211e1b;color:#f6e5c3}
-#park{box-shadow:0 6px #120f0d;border-radius:5px}
-h1{font-family:Georgia,serif;color:#231c16;-webkit-text-stroke:.045em #fff3d4;text-shadow:2px 3px #ffe8bd;transform:rotate(-3deg);top:8%}
-h1 span{color:#ab2617}
-button,#name,#caption{font-family:Georgia,serif;border-radius:4px}
-#start,#moves #slide{background:#ac291b;color:#fff2d0;box-shadow:0 4px #571e15}
-#moves #dash,#caption,#pick button{background:#ffefcf;color:#241e15}
-#name{background:#211c17}
-#best{color:#efbc73}
-</style>
+<link rel="stylesheet" href="style.css">
 <main>
 <div id="park">
 <canvas aria-label="Ivy Runner. Jump over obstacles and collect golden bones."></canvas>
 <div id="menu">
-<h1>IVY <span>RUNNER</span></h1>
+<h1>Ivy <span>Runner</span></h1>
 <div id="caption">Choose your pup</div>
 <div id="pick"><button id="prev" aria-label="Previous dog">&#8249;</button><button id="next" aria-label="Next dog">&#8250;</button></div>
 <div id="name"></div>

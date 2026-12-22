@@ -23,7 +23,7 @@ function menu(){
  el('pause').hidden=mode!=='run'
  el('pick').hidden=pause
  el('pick').style.display=pause?'none':'flex'
- document.querySelector('h1').innerHTML=pause?'PAUSED':over?'GOOD <span>RUN!</span>':'IVY <span>RUNNER</span>'
+ document.querySelector('h1').innerHTML=pause?'Paused':over?'Good <span>run!</span>':'Ivy <span>Runner</span>'
  el('caption').textContent=over?Math.floor(run.distance/10)+' m  ·  '+run.bones+' bones  ·  Best '+best+' m':pause?'Ready to keep running?':'Choose your pup'
  el('start').textContent=pause?'Resume ▶':over?'Run again ▶':'Start run ▶'
  el('best').textContent='Best '+best+' m  ·  '+wallet+' bones'
@@ -71,8 +71,12 @@ document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')pause()}
 function render(t){
  scene(width,run.distance,t)
  if(mode!=='run'){
-  oval(width/2,394,97,12,'#18523880')
-  dog(selected,width/2-8,394,1.73,Math.sin(t*3)*.25,false,true)
+  oval(width/2,393,74,6,'#243d501a')
+  if(width>=850&&mode!=='paused'){
+   dog((selected+2)%3,width*.17,395,1.42,Math.sin(t*2)*.35,false,true)
+   dog((selected+1)%3,width*.84,395,1.42,Math.cos(t*2)*.35,false,true)
+  }
+  dog(selected,width/2+9,391,1.86,Math.sin(t*3)*.25,false,true)
   return
  }
  let surface=0
@@ -90,10 +94,10 @@ function render(t){
  for(const s of run.sparks){
   for(let i=0;i<6;i++){
    const a=i*Math.PI/3,r=12+s.age*100,k=5-s.age*12
-   oval(playerX+s.x-run.distance+r*Math.cos(a),ground-s.height+r*Math.sin(a),k,k,'#fff481')
+   oval(playerX+s.x-run.distance+r*Math.cos(a),ground-s.height+r*Math.sin(a),k,k,'#ed855f')
   }
  }
- oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#753f2866')
+ oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#243d5026')
  const y=ground-run.height
  flourish(run,y,selected)
  if(run.slide)slidingDog(selected,y,run.slide)

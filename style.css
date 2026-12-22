@@ -1,0 +1,26 @@
+﻿*{box-sizing:border-box}
+body{margin:0;background:#f6f2ec;color:#243d50;font:600 15px system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(1100px,100%,205svh);text-align:center}
+#park{position:relative;overflow:hidden;border-radius:32px;touch-action:none;user-select:none;height:min(70svh,540px,112vw);background:#fffefa}
+canvas{display:block;width:100%;height:100%}
+button{font:700 17px system-ui;cursor:pointer;border:1.5px solid #202020;background:#fffefa;color:#202020;padding:10px 21px;border-radius:40px;touch-action:manipulation;pointer-events:auto}
+button:active{transform:scale(.95)}
+#menu{position:absolute;inset:0;pointer-events:none}
+h1{margin:0;font:900 clamp(36px,min(8vw,10svh),78px)/1 Georgia,serif;letter-spacing:-.065em;position:absolute;top:6%;width:100%;transform:rotate(-2deg)}
+h1 span{color:#dc6749}
+#caption,#name,#start{position:absolute;left:50%;translate:-50%;white-space:nowrap}
+#caption{top:24%;font-size:clamp(13px,2vw,17px);font-weight:500}
+#pick{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);display:flex;width:min(86%,370px);justify-content:space-between}
+#pick button{padding:0;width:48px;height:48px;font:32px Arial;background:#f0c7cc;border:none}
+#pick #next{background:#a7d6c9}
+#name{bottom:18.5%;font-size:16px;font-weight:700}
+#start{bottom:4%;background:#243d50;color:white;min-width:178px;border:0}
+#pause{position:absolute;right:12px;top:12px;padding:10px 16px}
+footer{display:flex;justify-content:space-between;align-items:center;margin:18px 12px 8px;font-size:14px;gap:8px;flex-wrap:wrap;font-weight:500}
+#best{font-weight:750}
+#moves{position:absolute;bottom:3%;inset-inline:3%;pointer-events:none}
+#moves:not([hidden]){display:flex;justify-content:space-between}
+#moves button{font-size:14px;padding:11px 18px;background:#f0c7cc}
+#moves #dash{background:#a7d6c9}
+@media(max-width:650px){#park{border-radius:0}footer{justify-content:center;font-size:13px}}
+@media(max-height:530px){#park{height:96svh}footer{display:none}#start{padding:6px 20px}#name{font-size:14px;bottom:19%}#caption{top:21%}}
