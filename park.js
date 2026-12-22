@@ -3,7 +3,8 @@ const deep='#243d50',white='#fffefa',ink='#211f21',melon='#ef805f',mint='#a7d6c9
 const pups=[
  ['Ivy','Golden Retriever',gold,melon],
  ['Pepper','Dalmatian',cream,mint],
- ['Maple','Retriever','#ce7955',gold]
+ ['Maple','Retriever','#ce7955',gold],
+ ['Kota','Shaggy pup','#30313b','#e67999']
 ]
 function paint(c,s=0,line=ink){
  if(c){g.fillStyle=c;g.fill()}
@@ -26,7 +27,28 @@ function path(fill,stroke,line,...parts){
  paint(fill,stroke,line)
 }
 function pen(...parts){path(null,1.25,ink,...parts)}
+const kota=pups.findIndex(p=>p[0]==='Kota')
+function kotaFace(phase){
+ const [,,fur,collar]=pups[kota]
+ path(fur,0,null,[-18,14],[-25,4,-22,-22,-8,-21],[-4,-27,2,-22,4,-22],
+  [10,-26,15,-19,16,-12],[18,-6,31,-13,32,-3],[35,5,29,10,23,9],[12,15,6,13],[5,18],[-17,17])
+ path(white,.8,ink,[9,3],[14,6,29,1,29,5],[29,10,24,10,22,9],[19,14,16,11,14,10],[10,13,9,7,9,3])
+ path('#62616a',0,null,[7,0],[11,-8,21,-10,30,-6],[33,-1,26,4,18,3],[12,7,11,1,7,3])
+ oval(30,-5,5,4.6,'#16171c')
+ pen([12,2],[18,8,26,3])
+ oval(6,-10,3,3.4,ink)
+ oval(7,-11,1.4,1.4,white)
+ path(null,1.6,'#aaa5a8',[0,-12],[6,-20,13,-15,16,-14])
+ for(const x of [-15,-6,3])pen([x,-20],[x-4,-29,x+7,-28,x+5,-21])
+ g.save();g.translate(-12,-15);g.rotate(.25+phase*.33)
+ path('#22232c',1,ink,[0,0],[-13,-4,-19,17,-12,24],[-10,29,-6,28,-5,25],[1,29,5,12,3,4])
+ path(null,1,'#666472',[-6,4],[-12,10,-10,18])
+ g.restore()
+ path(collar,0,null,[-17,11],[-9,16,10,12],[9,17],[-7,22,-17,16])
+ oval(6,18,2.4,3,gold,1)
+}
 function face(id,phase){
+ if(id===kota)return kotaFace(phase)
  const [,,fur,collar]=pups[id]
  path(fur,0,null,[-17,16],[-18,-1,-15,-20,0,-20],[14,-21,14,-9,31,-8],[40,5,20,8,9,8],[6,18],[-17,16])
  if(id===1)oval(4,-11,6,7,deep)
@@ -44,6 +66,11 @@ function face(id,phase){
  oval(5,16,2.4,3,collar,1)
 }
 function markings(id){
+ if(id===kota){
+  for(const [x,y] of [[-26,-32],[-10,-26],[0,-40],[10,-30]])
+   path(null,1.25,'#85828b',[x,y],[x+3,y-5,x+7,y+1,x+9,y-3])
+  return
+ }
  if(id===1){
   for(const [x,y,r] of [[-25,-27,6],[-12,-41,7],[5,-28,5],[18,-39,6],[-7,-19,3]])oval(x,y,r,r*.83,deep,0,x)
  }else{
@@ -60,13 +87,15 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
  const swing=jumping?1:Math.sin(phase)
  if(portrait){
   g.save();g.translate(-22,-10);g.rotate(swing*.6)
-  path(white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
+  path(id===kota?fur:white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
   g.restore()
   path(fur,0,null,[-25,-1],[-46,-12,-25,-40,-13,-52],[-4,-63,-7,-82,19,-80],[36,-78,27,-38,26,-9],[25,3,11,0,-25,-1])
   g.closePath();g.save();g.clip();g.translate(3,-6);g.rotate(-.42);g.scale(.76,1.14);markings(id);g.restore()
   path(fur,1.1,ink,[-30,-10],[-37,-32,-13,-37,-12,-18],[-12,-8,-2,-10,1,-2],[0,1,-21,0,-25,-1])
+  if(id===kota)path(white,0,null,[7,-60],[21,-54,27,-62],[30,-42,23,-32,18,-33],[10,-24,9,-39],[2,-40,8,-50,7,-60])
   for(const a of [6,19]){
    path(fur,1,ink,[a,-26],[a+1,-3],[a+1,2,a+13,0],[a+15,-5,a+8,-6],[a+9,-23])
+   if(id===kota)oval(a+7,-3,6,3,white,.8)
    pen([a+8,-3],[a+9,0])
   }
   g.translate(11,-76);g.rotate(-.09+swing*.15);g.scale(1.18,1.18);face(id,swing)
@@ -82,12 +111,14 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
    g.save();g.translate(side*26,-23)
    g.rotate(-side*stride*1.18)
    path(near?fur:deep,0,null,[-5,-6],[-4,11,-6,23,1,23],[10,24,10,17,4,17],[5,-7])
+   if(id===kota&&near&&side===1)oval(2,20,6,3.2,white,.8)
    g.restore()
   }
   for(const side of [-1,1])leg(side,false)
   path(fur,0,null,[-40,-25],[-49,-56,-14,-46,6,-48],[22,-49,18,-65,37,-61],[49,-52,40,-16,29,-14],[0,-13,-33,-8,-40,-25])
   g.closePath();g.save();g.clip();markings(id);g.restore()
   for(const side of [-1,1])leg(side,true)
+  if(id===kota)path(white,.7,ink,[32,-37],[40,-40,45,-37],[47,-26,39,-16,34,-17],[30,-21,35,-25,32,-26],[28,-29,32,-33,32,-37])
   g.translate(33,slide?-43:-54);g.rotate(jumping?-.15:slide?.15:.04*swing);face(id,swing)
  }
  g.restore()
@@ -132,4 +163,5 @@ function specialObstacle(item,x){
  }
 }
 function speedBurst(){badge(width/2,99,'Speed up!',gold)}
+
 

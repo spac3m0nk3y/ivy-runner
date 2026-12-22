@@ -31,7 +31,17 @@ const nodes={}
 const document={querySelector:k=>nodes[k]??={getContext:()=>ctx,clientWidth:390,clientHeight:436},getElementById:k=>nodes[k]??={style:{}}}
 const window={addEventListener:noop,devicePixelRatio:2},localStorage={},requestAnimationFrame=noop
 eval('"use strict";'+['run','park','ink','game'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
-for(let i=0;i<3;i++){choose(1);render(0)}
+for(let i=0;i<pups.length;i++){choose(1);render(0)}
+assert.equal(selected,0)
+choose(-1)
+assert.equal(pups[selected][0],'Kota')
+start();render(0)
+slide(run);render(.1)
+run.buffer=.13;advance(run,1/120);render(.2)
+dash(run);advance(run,1/120);render(.3)
+assert(run.dash>0&&selected===kota)
+mode='choose';choose(1);menu()
+assert.equal(selected,0)
 const drawDog=dog
 let feet
 dog=(...args)=>{feet=args[2];drawDog(...args)}

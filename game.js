@@ -73,8 +73,8 @@ function render(t){
  if(mode!=='run'){
   oval(width/2,393,74,6,'#243d501a')
   if(width>=850&&mode!=='paused'){
-   dog((selected+2)%3,width*.17,395,1.42,Math.sin(t*2)*.35,false,true)
-   dog((selected+1)%3,width*.84,395,1.42,Math.cos(t*2)*.35,false,true)
+   dog((selected+pups.length-1)%pups.length,width*.17,395,1.42,Math.sin(t*2)*.35,false,true)
+   dog((selected+1)%pups.length,width*.84,395,1.42,Math.cos(t*2)*.35,false,true)
   }
   dog(selected,width/2+9,391,1.86,Math.sin(t*3)*.25,false,true)
   return
