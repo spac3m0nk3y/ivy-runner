@@ -144,3 +144,37 @@ function obstacle(x,h){
  oval(x,ground-h+5,17,5,'#c37942')
  oval(x,ground-h+5,10,3,'#ffd092')
 }
+
+function platform(x,y,w){
+ box(x,y,w,23,9,'#87452c',3)
+ box(x+4,y+5,w-8,10,4,'#dc8842')
+ for(let i=29;i<w-12;i+=38){
+  box(x+i,y+6,4,15,2,'#703f29')
+  oval(x+i-7,y+12,2,2,deep)
+ }
+ box(x-3,y-3,w+6,11,5,'#369049',2)
+ box(x-2,y-3,w+4,6,3,'#c0ea58')
+ for(const edge of [x+8,x+w-8]){
+  oval(edge,y+8,5,10,'#60ae37',0,.45)
+  oval(edge+4,y+16,4,8,'#98d440',0,-.55)
+ }
+}
+function speedBurst(r){
+ const age=1.2-r.boost
+ g.save()
+ for(let i=0;i<24;i++){
+  const t=(age-i*.029)/.49
+  if(t<0||t>1)continue
+  const x=playerX-28-t*(75+i%5*13)
+  const y=ground-r.height-5-t*(20+i%6*9)
+  g.globalAlpha=(1-t)*.94
+  oval(x,y,6+t*19,4+t*12,i%2?'#ffdb96':'#fff4d3')
+  oval(x+8,y-6,4+t*10,4+t*8,white)
+ }
+ g.globalAlpha=Math.min(1,r.boost*4)
+ const cx=width/2
+ box(cx-90,83,180,35,17,deep)
+ g.textAlign='center';g.font='900 italic 18px system-ui';g.fillStyle='#ffdb57'
+ g.fillText('SPEED UP  >>',cx,107)
+ g.restore()
+}

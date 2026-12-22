@@ -10,10 +10,10 @@ for(let i=0;i<120*180;i++){
  advance(runner,1/120,()=>0)
  assert(!runner.dead)
 }
-assert(runner.bones>300)
-assert.equal(runner.speed,525)
+assert(runner.bones>200)
+assert.equal(runner.level,Math.floor(runner.distance/10000))
 assert(runner.items.length<40)
-console.log('Collision, collection, obstacle clearance and speed cap passed')
+console.log('Collision, collection, obstacle clearance and speed steps passed')
 const fs=require('fs')
 const noop=()=>{}
 const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
@@ -25,9 +25,11 @@ for(let i=0;i<3;i++){choose(1);render(0)}
 const drawDog=dog
 let feet
 dog=(...args)=>{feet=args[2];drawDog(...args)}
-for(const speed of [300,420,525])for(const height of [43,65]){
+for(const level of [0,4,18])for(const height of [43,65]){
  start()
- run.distance=(speed-300)/.012
+ const speed=speedAt(level)
+ run.distance=level*10000
+ run.speed=speed
  run.next=run.distance+2000
  run.items=[{kind:height===65?'stump':'log',height,x:run.distance+speed*.39}]
  canvas.onpointerdown({preventDefault:noop})
@@ -55,3 +57,40 @@ start();assert.equal(run.distance,0)
 console.log('Picker, touch jump, pause, score and restart passed')
 `)
 
+let seed=31
+function random(){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0
+ return seed/4294967296
+}
+const heights=new Set()
+for(const level of [0,3,12,100]){
+ const dog=newRun()
+ dog.distance=level*10000
+ dog.next=dog.distance+430
+ for(let i=0;i<120*180;i++){
+  const hazard=dog.items.find(item=>item.kind!=='bone'&&item.x>dog.distance)
+  if(hazard&&hazard.x-dog.distance<dog.speed*.39)dog.buffer=.13
+  advance(dog,1/120,random)
+  assert(!dog.dead)
+  if(dog.grounded&&dog.height)heights.add(dog.height)
+  assert(dog.platforms.length<6)
+ }
+}
+assert.deepEqual(heights,new Set([104,122,140]))
+const milestone=newRun()
+milestone.next=12000;milestone.distance=9995
+advance(milestone,1/120)
+assert.equal(milestone.speed,300);assert.equal(milestone.boost,0)
+advance(milestone,1/120)
+assert(milestone.speed>300);assert.equal(milestone.boost,1.2)
+for(let i=0;i<150;i++)advance(milestone,1/120)
+assert.equal(milestone.boost,0)
+const elevated=newRun()
+elevated.platforms=[{start:0,end:400,height:122}]
+elevated.buffer=.13
+for(let i=0;i<80;i++)advance(elevated,1/120)
+assert(elevated.grounded&&elevated.height===122)
+elevated.buffer=.13
+advance(elevated,1/120)
+assert(elevated.height>122&&!elevated.grounded)
+console.log('Random courses, all ledge heights, elevated jumps and milestone burst passed')

@@ -63,6 +63,11 @@ function render(t){
   dog(selected,width/2-8,394,1.73,Math.sin(t*3)*.25,false,true)
   return
  }
+ let surface=0
+ for(const p of run.platforms){
+  platform(playerX+p.start-run.distance,ground-p.height,p.end-p.start)
+  if(run.distance>=p.start&&run.distance<=p.end&&run.height>=p.height)surface=p.height
+ }
  for(const item of run.items){
   const x=playerX+item.x-run.distance
   if(x>width+45)continue
@@ -75,8 +80,9 @@ function render(t){
    oval(playerX+s.x-run.distance+r*Math.cos(a),ground-s.height+r*Math.sin(a),k,k,'#fff481')
   }
  }
- oval(playerX,ground+1,39-run.height*.1,6,'#753f2866')
- dog(selected,playerX,ground-run.height,1,run.distance*.046,run.height>0)
+ oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#753f2866')
+ dog(selected,playerX,ground-run.height,1,run.distance*.046,!run.grounded)
+ if(run.boost)speedBurst(run)
  box(14,14,221,51,24,deep)
  g.font='bold 22px system-ui';g.fillStyle=white
  g.fillText(Math.floor(run.distance/10)+' m',30,47)
