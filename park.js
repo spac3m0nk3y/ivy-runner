@@ -2,7 +2,7 @@
 const deep='#243d50',white='#fffefa',ink='#211f21',melon='#ef805f',mint='#a7d6c9',rose='#edc1c8',gold='#dfc574',cream='#f9ead2'
 const pups=[
  ['Ivy','Golden Retriever',gold,melon],
- ['Winston','Labradoodle','#888e96',mint],
+ ['Winston','Labradoodle','#50555d',mint],
  ['Sadie','Long legs','#292e36',gold],
  ['Kota','Shaggy pup','#30313b','#e67999']
 ]
@@ -71,13 +71,13 @@ function markings(){
 }
 const winston=pups.findIndex(p=>p[0]==='Winston')
 function winstonBody(swing,portrait,jumping,slide,motion){
- const [,,fur,collar]=pups[winston],shade='#555d69',silver='#ced1d2'
+ const [,,fur,collar]=pups[winston],shade='#30343d',silver='#a1a7ad'
  function curl(x,y){
   path(null,1.3,silver,[x,y],[x-4,y-4,x+4,y-7,x+4,y-2],[x+8,y-5,x+10,y-1,x+8,y+1])
  }
  g.save()
  if(slide){g.translate(0,9);g.scale(1,.45)}
- g.save();g.translate(portrait?-24:-32,portrait?-9:-61);g.rotate(.16+swing*.25)
+ g.save();g.translate(portrait?-24:-32,portrait?-9:-61);g.rotate(.06+swing*.075)
  path(null,7,fur,[0,0],[-28,3,-48,-17,-34,-25],[-22,-32,-17,-17,-26,-17])
  oval(-30,-23,10,7,fur)
  curl(-35,-21)
@@ -91,7 +91,7 @@ function winstonBody(swing,portrait,jumping,slide,motion){
   }
   path(null,1.1,shade,[21,-84],[9,-77,13,-60,19,-53])
   curl(-24,-25);curl(-5,-61)
-  g.translate(12,-103);g.rotate(-.08+swing*.15)
+  g.translate(12,-103);g.rotate(.025+swing*.035)
  }else{
   function legs(near){
    for(const side of [-1,1]){
@@ -106,16 +106,18 @@ function winstonBody(swing,portrait,jumping,slide,motion){
   path(null,1.2,shade,[-33,-63],[-17,-70,-13,-53,-23,-46])
   path(null,1.2,shade,[32,-68],[17,-66,19,-50,25,-45])
   curl(-9,-61);curl(6,-56)
-  g.translate(34,slide?-76:-87);g.rotate(jumping?-.22*swing:.04*swing)
+  g.translate(36,slide?-76:-86);g.rotate(jumping?-.14*swing:.045+.018*swing)
  }
  path(fur,0,null,[-17,16],[-23,-6,-11,-23,3,-21],[18,-20,13,-8,30,-8],[36,1,31,11,16,10],[8,10,9,17,5,18])
  for(const [x,y,r] of [[-14,-14,8],[-6,-20,8],[3,-21,7],[11,-17,6]])oval(x,y,r,r,fur)
  oval(21,2,13,8,silver)
  oval(30,-5,5,4,ink)
- oval(7,-10,2.1,2.6,ink);oval(7.6,-11,.7,.7,white)
- path(melon,1,ink,[15,5],[15,17,23,15,22,5])
- pen([11,1],[15,8,26,4])
- g.save();g.translate(-12,-13);g.rotate(.25+swing*.28)
+ oval(7,-9,3.6,2.25,cream,0,.15)
+ oval(8.4,-9,2,2.1,ink)
+ oval(9,-9.6,.55,.55,white)
+ path(null,2.1,ink,[2,-13.5],[7,-12.5,12,-10.5])
+ pen([13,4],[18,2.5,27,3])
+ g.save();g.translate(-12,-13);g.rotate(.15+swing*.12)
  path(shade,1,ink,[0,-1],[-15,-3,-17,24,-10,26],[-9,31,0,30,0,24],[6,24,6,6,0,-1])
  curl(-10,18);g.restore()
  curl(-4,-17)
@@ -315,7 +317,7 @@ function pawStride(id,side,near,hip,length,radius,m){
   x=-reach*Math.cos(Math.PI*u)
   y=length+m.lift-length*(length<30 ? .31 : .46)*Math.sin(Math.PI*u)
  }
- const coat=near?pups[id][2]:id===sadie?'#535760':id===winston?'#555d69':deep
+ const coat=near?pups[id][2]:id===sadie?'#535760':id===winston?'#30343d':deep
  const bend=side*(Math.sin(Math.PI*cycle)*.24+.13)*length
  const joint=x*.46-bend
  const toe=y-radius*.65
