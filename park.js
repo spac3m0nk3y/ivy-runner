@@ -3,7 +3,7 @@ const deep='#243d50',white='#fffefa',ink='#211f21',melon='#ef805f',mint='#a7d6c9
 const pups=[
  ['Ivy','Golden Retriever',gold,melon],
  ['Pepper','Dalmatian',cream,mint],
- ['Maple','Retriever','#ce7955',gold],
+ ['Sadie','Long legs','#292e36',gold],
  ['Kota','Shaggy pup','#30313b','#e67999']
 ]
 function paint(c,s=0,line=ink){
@@ -113,11 +113,60 @@ function kotaBody(swing,portrait,jumping,slide){
  }
  kotaFace(swing)
 }
+const sadie=pups.findIndex(p=>p[0]==='Sadie')
+function sadieBody(swing,portrait,jumping,slide){
+ const fur=pups[sadie][2],silver='#b9bfc3'
+ g.save()
+ g.translate(portrait?-23:-31,portrait?-8:slide?-11:-52)
+ g.rotate((portrait?-.15:.22)+swing*.18)
+ path(fur,0,null,[2,1],[-22,4,-48,-4,-50,-13],[-50,-19,-39,-9,-28,-9],[-8,-8,0,-12,4,-8])
+ g.restore()
+ if(portrait){
+  path(fur,0,null,[-29,-3],[-47,-27,-13,-44,-9,-74],[-7,-98,21,-101,25,-77],[37,-49,21,-25,10,-25],[-3,-22,-4,-3,-29,-3])
+  path(fur,1,ink,[-31,-5],[-40,-37,-10,-41,-12,-16],[-13,-7,-5,-9,0,-4],[1,1,-26,1,-31,-5])
+  path(white,0,null,[5,-85],[15,-76,23,-82],[28,-55,18,-47,12,-32],[13,-53,0,-60,5,-85])
+  for(const a of [0,18]){
+   path(fur,1,ink,[a,-45],[a+2,-5],[a+10,-4],[a+9,-44])
+   oval(a+7,-3,7,3.2,white,1)
+   pen([a+9,-3],[a+10,0])
+  }
+  g.translate(10,-92);g.rotate(-.06+swing*.14);g.scale(1.1,1.1)
+ }else{
+  if(slide){g.translate(0,11);g.scale(1,.5)}
+  g.translate(0,slide?0:-Math.abs(swing)*3)
+  function legs(near){
+   for(const side of [-1,1]){
+    const stride=slide?1:jumping?(near?1:.74):swing*(near?1:-.8)
+    g.save();g.translate(side*26,-39);g.rotate(-side*stride*1.12)
+    path(near?fur:'#505561',0,null,[-5,-6],[-6,8,-3,21,-4,37],[3,37],[5,-6])
+    oval(1,36.5,6,2.8,near?white:silver,.85)
+    g.restore()
+   }
+  }
+  legs(false)
+  path(fur,0,null,[-41,-41],[-48,-71,-14,-61,5,-62],[22,-64,18,-82,36,-78],[50,-64,43,-32,29,-30],[4,-30,-11,-37,-22,-32],[-33,-29,-39,-33,-41,-41])
+  path(white,0,null,[33,-62],[38,-56,43,-59],[46,-45,38,-33,32,-32],[37,-42,30,-51,33,-62])
+  legs(true)
+  g.translate(32,slide?-60:-72);g.rotate(jumping?-.16:swing*.045)
+ }
+ path(fur,0,null,[-16,13],[-22,-12,-11,-23,3,-21],[17,-20,13,-9,30,-8],[32,9,17,12,7,10],[6,17],[-16,13])
+ path(silver,0,null,[-9,-14],[1,-24,12,-18,15,-12],[18,-6,28,-9,33,-6],[36,6,21,11,6,10],[-5,5,-9,-14])
+ path(white,0,null,[-1,-2],[7,-1,13,-10,29,-7],[34,9,23,9,8,10],[1,9,-1,-2])
+ oval(31,-5,5.5,5,ink)
+ oval(5,-10,3.1,3.5,ink);oval(5,-9,1.8,1.4,'#955f39');oval(6,-11,1,1,white)
+ path(null,2,white,[-1,-13],[3,-18,9,-15])
+ pen([10,3],[17,7,28,3])
+ g.save();g.translate(-10,-15);g.rotate(.15+swing*.32)
+ path('#191d24',1,ink,[0,0],[-15,-3,-14,22,-9,31],[-4,39,4,34,3,23],[1,13,5,6,0,0])
+ path(null,1,'#747781',[-7,6],[-12,23,-5,30])
+ g.restore()
+}
 function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
  const [,,fur]=pups[id]
  g.save();g.translate(x,y);g.scale(size,size);g.lineCap='round';g.lineJoin='round'
  const swing=jumping?1:Math.sin(phase)
  if(id===kota)kotaBody(swing,portrait,jumping,slide)
+ else if(id===sadie)sadieBody(swing,portrait,jumping,slide)
  else if(portrait){
   g.save();g.translate(-22,-10);g.rotate(swing*.6)
   path(white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
@@ -192,5 +241,6 @@ function specialObstacle(item,x){
  }
 }
 function speedBurst(){badge(width/2,99,'Speed up!',gold)}
+
 
 
