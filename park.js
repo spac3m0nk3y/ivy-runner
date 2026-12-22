@@ -48,7 +48,6 @@ function kotaFace(phase){
  oval(6,18,2.4,3,gold,1)
 }
 function face(id,phase){
- if(id===kota)return kotaFace(phase)
  const [,,fur,collar]=pups[id]
  path(fur,0,null,[-17,16],[-18,-1,-15,-20,0,-20],[14,-21,14,-9,31,-8],[40,5,20,8,9,8],[6,18],[-17,16])
  if(id===1)oval(4,-11,6,7,deep)
@@ -66,11 +65,6 @@ function face(id,phase){
  oval(5,16,2.4,3,collar,1)
 }
 function markings(id){
- if(id===kota){
-  for(const [x,y] of [[-26,-32],[-10,-26],[0,-40],[10,-30]])
-   path(null,1.25,'#85828b',[x,y],[x+3,y-5,x+7,y+1,x+9,y-3])
-  return
- }
  if(id===1){
   for(const [x,y,r] of [[-25,-27,6],[-12,-41,7],[5,-28,5],[18,-39,6],[-7,-19,3]])oval(x,y,r,r*.83,deep,0,x)
  }else{
@@ -81,21 +75,58 @@ function markings(id){
   }
  }
 }
+// Kota keeps the shared paw baseline, with a narrow waist and longer shins.
+function kotaBody(swing,portrait,jumping,slide){
+ const fur=pups[kota][2]
+ if(portrait){
+  g.save();g.translate(-15,-7);g.rotate(swing*.4)
+  path(fur,0,null,[0,1],[-27,4,-43,-8,-38,-23],[-35,-29,-31,-26,-32,-21],[-34,-8,-10,-8,0,-7])
+  g.restore()
+  path(fur,0,null,[-19,-3],[-29,-15,-9,-31,-7,-47],[-5,-62,16,-65,17,-52],[22,-39,13,-25,5,-20],[-5,-14,-9,-4,-19,-3])
+  path(fur,1,ink,[-22,-5],[-28,-24,-9,-29,-10,-14],[-10,-5,1,-7,1,-2],[1,1,-20,1,-22,-5])
+  for(const a of [1,11]){
+   path(fur,.8,ink,[a,-34],[a+1,-4],[a,-1,a+3,0],[a+8,-1],[a+5,-4],[a+6,-34])
+   oval(a+5,-2,4,2,white,.7)
+  }
+  path(white,0,null,[5,-46],[12,-42,17,-47],[18,-33,12,-30,11,-28],[10,-33,6,-33,5,-46])
+  g.translate(7,-57);g.rotate(-.09+swing*.15);g.scale(.82,.82)
+ }else{
+  if(slide){g.translate(0,13);g.scale(1.06,.53)}
+  g.translate(0,slide?0:-Math.abs(swing)*2)
+  g.save();g.translate(-28,-39);g.rotate(.25+swing*.22)
+  path(fur,0,null,[1,2],[-18,3,-34,-10,-30,-16],[-27,-22,-22,-6,1,-4])
+  g.restore()
+  function legs(near){
+   for(const side of [-1,1]){
+    const stride=slide?1:jumping?(near?1:.68):swing*(near?1:-.78)
+    g.save();g.translate(side*22,-33);g.rotate(-side*stride*1.12)
+    path(near?fur:deep,0,null,[-3,-4],[-3,9,-5,33,0,33],[7,34,8,29,3,28],[3,-4])
+    if(near&&side===1)oval(1.5,31,4.2,2.2,white,.7)
+    g.restore()
+   }
+  }
+  legs(false)
+  path(fur,0,null,[-32,-34],[-36,-48,-21,-49,-6,-46],[10,-43,18,-58,29,-51],[38,-44,31,-25,21,-26],[1,-29,-7,-33,-19,-29],[-26,-26,-31,-29,-32,-34])
+  path(white,0,null,[24,-37],[30,-37,33,-40],[34,-32,27,-26,24,-27],[26,-31,23,-32,24,-37])
+  legs(true)
+  g.translate(27,slide?-41:-46);g.rotate(jumping?-.15:slide?.15:.04*swing);g.scale(.79,.79)
+ }
+ kotaFace(swing)
+}
 function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
  const [,,fur]=pups[id]
  g.save();g.translate(x,y);g.scale(size,size);g.lineCap='round';g.lineJoin='round'
  const swing=jumping?1:Math.sin(phase)
- if(portrait){
+ if(id===kota)kotaBody(swing,portrait,jumping,slide)
+ else if(portrait){
   g.save();g.translate(-22,-10);g.rotate(swing*.6)
-  path(id===kota?fur:white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
+  path(white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
   g.restore()
   path(fur,0,null,[-25,-1],[-46,-12,-25,-40,-13,-52],[-4,-63,-7,-82,19,-80],[36,-78,27,-38,26,-9],[25,3,11,0,-25,-1])
   g.closePath();g.save();g.clip();g.translate(3,-6);g.rotate(-.42);g.scale(.76,1.14);markings(id);g.restore()
   path(fur,1.1,ink,[-30,-10],[-37,-32,-13,-37,-12,-18],[-12,-8,-2,-10,1,-2],[0,1,-21,0,-25,-1])
-  if(id===kota)path(white,0,null,[7,-60],[21,-54,27,-62],[30,-42,23,-32,18,-33],[10,-24,9,-39],[2,-40,8,-50,7,-60])
   for(const a of [6,19]){
    path(fur,1,ink,[a,-26],[a+1,-3],[a+1,2,a+13,0],[a+15,-5,a+8,-6],[a+9,-23])
-   if(id===kota)oval(a+7,-3,6,3,white,.8)
    pen([a+8,-3],[a+9,0])
   }
   g.translate(11,-76);g.rotate(-.09+swing*.15);g.scale(1.18,1.18);face(id,swing)
@@ -111,14 +142,12 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
    g.save();g.translate(side*26,-23)
    g.rotate(-side*stride*1.18)
    path(near?fur:deep,0,null,[-5,-6],[-4,11,-6,23,1,23],[10,24,10,17,4,17],[5,-7])
-   if(id===kota&&near&&side===1)oval(2,20,6,3.2,white,.8)
    g.restore()
   }
   for(const side of [-1,1])leg(side,false)
   path(fur,0,null,[-40,-25],[-49,-56,-14,-46,6,-48],[22,-49,18,-65,37,-61],[49,-52,40,-16,29,-14],[0,-13,-33,-8,-40,-25])
   g.closePath();g.save();g.clip();markings(id);g.restore()
   for(const side of [-1,1])leg(side,true)
-  if(id===kota)path(white,.7,ink,[32,-37],[40,-40,45,-37],[47,-26,39,-16,34,-17],[30,-21,35,-25,32,-26],[28,-29,32,-33,32,-37])
   g.translate(33,slide?-43:-54);g.rotate(jumping?-.15:slide?.15:.04*swing);face(id,swing)
  }
  g.restore()
