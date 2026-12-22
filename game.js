@@ -60,7 +60,7 @@ function render(t){
  scene(width,run.distance)
  if(mode!=='run'){
   oval(width/2,394,97,12,'#18523880')
-  dog(selected,width/2-8,394,1.73,Math.sin(t*3)*.25,false)
+  dog(selected,width/2-8,394,1.73,Math.sin(t*3)*.25,false,true)
   return
  }
  for(const item of run.items){

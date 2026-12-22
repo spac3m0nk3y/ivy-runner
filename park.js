@@ -1,6 +1,6 @@
 ﻿const canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
 const pups=[
- ['Ivy','Corgi','#e98939','#ff5145','#fff3cf'],
+ ['Ivy','Golden Retriever','#e98939','#ff5145','#fff3cf'],
  ['Pepper','Dalmatian','#fff9e9','#13b8b4','#293d47'],
  ['Maple','Retriever','#ae542c','#ffcc37','#783b2d']
 ]
@@ -20,7 +20,30 @@ function poly(points,c,s=0){
  for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1])
  g.closePath();paint(c,s)
 }
-function dog(id,x,y,size,phase,jumping){
+const ivySheet=typeof Image==='undefined'?null:new Image()
+if(ivySheet)ivySheet.src='ivy.png'
+// Source rectangle, followed by the body center and floor in sheet pixels.
+const ivyFrames=[
+ [150,0,420,352,378,340],
+ [820,0,640,352,1165,338],
+ [65,353,650,307,414,659],
+ [820,353,650,307,1190,646],
+ [65,682,650,315,425,962],
+ [820,674,650,350,1175,1006]
+]
+function dog(id,x,y,size,phase,jumping,portrait=false){
+ if(id===0&&ivySheet?.naturalWidth){
+  const frame=portrait?0:jumping?1:2+Math.floor(phase*2/Math.PI)%4
+  const [sx,sy,w,h,cx,cy]=ivyFrames[frame]
+  const scale=portrait?.54:.255
+  g.save()
+  g.translate(x,y)
+  g.scale(scale,scale)
+  g.imageSmoothingQuality='high'
+  g.drawImage(ivySheet,sx,sy,w,h,sx-cx,sy-cy,w,h)
+  g.restore()
+  return
+ }
  const [, ,fur,scarf,patch]=pups[id]
  g.save();g.translate(x,y);g.scale(size,size);g.lineJoin='round'
  const swing=jumping?1:Math.sin(phase)
@@ -40,13 +63,9 @@ function dog(id,x,y,size,phase,jumping){
  box(7,-54,29,31,9,scarf,3)
  oval(24,-30,4,4,white)
  g.translate(1,jumping?-3:Math.cos(phase)*1.5)
- if(!id)poly([27,-65,43,-86,48,-56],fur,3)
+
  box(3,-78,52,49,21,fur,3)
- if(!id){
-  poly([7,-51,0,-89,26,-73,22,-62],fur,3)
-  poly([8,-79,12,-62,20,-71],'#ffb897')
-  oval(39,-57,6,19,white)
- }else oval(8,-59,12,21,patch,3,.32+swing*.17)
+ oval(8,-59,12,21,patch,3,.32+swing*.17)
  if(id===1)oval(32,-60,10,12,patch)
  oval(33,-58,4.5,6,deep);oval(34,-60,1.7,2,'white')
  oval(23,-49,5,2.5,'#ffac85')
