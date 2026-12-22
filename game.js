@@ -105,7 +105,7 @@ function render(t){
  const y=ground-run.height
  flourish(run,y,selected)
  if(run.slide)slidingDog(selected,y,run.slide)
- else dog(selected,playerX,y,1,run.stride*2*Math.PI,!run.grounded,false,false,run.vy,run.landing,run.speed)
+ else dog(selected,playerX,y,1,run.stride*2*Math.PI,!run.grounded,false,run.vy,run.landing,run.speed)
  el('dash').style.opacity=run.dashed?'.45':'1'
  el('slide').style.opacity=run.grounded?'1':'.5'
  if(run.boost)speedBurst(run)

@@ -46,8 +46,9 @@ function spawn(r,random){
  if(random()<.75)coin(speed*(.94+random()*.1),32+random()*18)
  r.next+=Math.max(485,speed*(1.96+random()*.45))
 }
+const slideDuration=.8
 function slide(r){
- if(r.grounded&&!r.slide&&!r.dead){r.slide=.8;r.buffer=0}
+ if(r.grounded&&!r.slide&&!r.dead){r.slide=slideDuration;r.buffer=0}
 }
 function dash(r){
  if(!r.grounded&&!r.dashed&&!r.dead){
