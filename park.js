@@ -76,7 +76,7 @@ function markings(id){
  }
 }
 // Kota keeps the shared paw baseline, with a narrow waist and longer shins.
-function kotaBody(swing,portrait,jumping,slide){
+function kotaBody(swing,portrait,jumping,slide,motion){
  const fur=pups[kota][2]
  if(portrait){
   g.save();g.translate(-15,-7);g.rotate(swing*.4)
@@ -92,14 +92,13 @@ function kotaBody(swing,portrait,jumping,slide){
   g.translate(7,-57);g.rotate(-.09+swing*.15);g.scale(.82,.82)
  }else{
   if(slide){g.translate(0,13);g.scale(1.06,.53)}
-  g.translate(0,slide?0:-Math.abs(swing)*2)
   g.save();g.translate(-28,-39);g.rotate(.25+swing*.22)
   path(fur,0,null,[1,2],[-18,3,-34,-10,-30,-16],[-27,-22,-22,-6,1,-4])
   g.restore()
   function legs(near){
    for(const side of [-1,1]){
-    const stride=slide?1:jumping?(near?1:.68):swing*(near?1:-.78)
-    g.save();g.translate(side*22,-33);g.rotate(-side*stride*1.12)
+    if(!slide){pawStride(kota,side,near,22,33,3,motion);continue}
+    g.save();g.translate(side*22,-33);g.rotate(-side*1.12)
     path(near?fur:deep,0,null,[-3,-4],[-3,9,-5,33,0,33],[7,34,8,29,3,28],[3,-4])
     if(near&&side===1)oval(1.5,31,4.2,2.2,white,.7)
     g.restore()
@@ -109,12 +108,12 @@ function kotaBody(swing,portrait,jumping,slide){
   path(fur,0,null,[-32,-34],[-36,-48,-21,-49,-6,-46],[10,-43,18,-58,29,-51],[38,-44,31,-25,21,-26],[1,-29,-7,-33,-19,-29],[-26,-26,-31,-29,-32,-34])
   path(white,0,null,[24,-37],[30,-37,33,-40],[34,-32,27,-26,24,-27],[26,-31,23,-32,24,-37])
   legs(true)
-  g.translate(27,slide?-41:-46);g.rotate(jumping?-.15:slide?.15:.04*swing);g.scale(.79,.79)
+  g.translate(27,slide?-41:-46);g.rotate(jumping?-.23*swing:slide?.15:.04*swing);g.scale(.79,.79)
  }
  kotaFace(swing)
 }
 const sadie=pups.findIndex(p=>p[0]==='Sadie')
-function sadieBody(swing,portrait,jumping,slide){
+function sadieBody(swing,portrait,jumping,slide,motion){
  const fur=pups[sadie][2],silver='#b9bfc3'
  g.save()
  g.translate(portrait?-23:-31,portrait?-8:slide?-11:-52)
@@ -133,11 +132,10 @@ function sadieBody(swing,portrait,jumping,slide){
   g.translate(10,-92);g.rotate(-.06+swing*.14);g.scale(1.1,1.1)
  }else{
   if(slide){g.translate(0,11);g.scale(1,.5)}
-  g.translate(0,slide?0:-Math.abs(swing)*3)
   function legs(near){
    for(const side of [-1,1]){
-    const stride=slide?1:jumping?(near?1:.74):swing*(near?1:-.8)
-    g.save();g.translate(side*26,-39);g.rotate(-side*stride*1.12)
+    if(!slide){pawStride(sadie,side,near,26,39,4,motion);continue}
+    g.save();g.translate(side*26,-39);g.rotate(-side*1.12)
     path(near?fur:'#505561',0,null,[-5,-6],[-6,8,-3,21,-4,37],[3,37],[5,-6])
     oval(1,36.5,6,2.8,near?white:silver,.85)
     g.restore()
@@ -147,7 +145,7 @@ function sadieBody(swing,portrait,jumping,slide){
   path(fur,0,null,[-41,-41],[-48,-71,-14,-61,5,-62],[22,-64,18,-82,36,-78],[50,-64,43,-32,29,-30],[4,-30,-11,-37,-22,-32],[-33,-29,-39,-33,-41,-41])
   path(white,0,null,[33,-62],[38,-56,43,-59],[46,-45,38,-33,32,-32],[37,-42,30,-51,33,-62])
   legs(true)
-  g.translate(32,slide?-60:-72);g.rotate(jumping?-.16:swing*.045)
+  g.translate(32,slide?-60:-72);g.rotate(jumping?-.23*swing:swing*.045)
  }
  path(fur,0,null,[-16,13],[-22,-12,-11,-23,3,-21],[17,-20,13,-9,30,-8],[32,9,17,12,7,10],[6,17],[-16,13])
  path(silver,0,null,[-9,-14],[1,-24,12,-18,15,-12],[18,-6,28,-9,33,-6],[36,6,21,11,6,10],[-5,5,-9,-14])
@@ -161,12 +159,17 @@ function sadieBody(swing,portrait,jumping,slide){
  path(null,1,'#747781',[-7,6],[-12,23,-5,30])
  g.restore()
 }
-function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
+function dog(id,x,y,size,phase,jumping,portrait=false,slide=false,vy=0,landing=0,speed=390){
  const [,,fur]=pups[id]
  g.save();g.translate(x,y);g.scale(size,size);g.lineCap='round';g.lineJoin='round'
- const swing=jumping?1:Math.sin(phase)
- if(id===kota)kotaBody(swing,portrait,jumping,slide)
- else if(id===sadie)sadieBody(swing,portrait,jumping,slide)
+ const swing=jumping?vy/950:Math.sin(phase)
+ const motion={phase,vy,jumping,speed,lift:0}
+ if(!portrait&&!slide){
+  motion.lift=jumping?0:2-2*Math.cos(phase*2)-5*Math.sin(Math.PI*landing/.14)
+  g.translate(0,-motion.lift)
+ }
+ if(id===kota)kotaBody(swing,portrait,jumping,slide,motion)
+ else if(id===sadie)sadieBody(swing,portrait,jumping,slide,motion)
  else if(portrait){
   g.save();g.translate(-22,-10);g.rotate(swing*.6)
   path(white,1.1,ink,[0,0],[-31,10,-56,-8,-47,-26],[-41,-38,-30,-27,-37,-19],[-45,-8,-15,-18,-3,-12])
@@ -181,15 +184,13 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
   g.translate(11,-76);g.rotate(-.09+swing*.15);g.scale(1.18,1.18);face(id,swing)
  }else{
   if(slide){g.translate(0,9);g.scale(1.12,.56)}
-  const bob=slide?0:Math.abs(swing)*3
-  g.translate(0,-bob)
   g.save();g.translate(-34,-32);g.rotate((slide?.13:.48)+swing*.28)
   path(id===1?deep:fur,1,ink,[2,0],[-17,4,-32,-5,-37,-14],[-40,-23,-28,-14,-20,-13],[-6,-9,3,-12,6,-8])
   g.restore()
   function leg(side,near){
-   const stride=slide?1:jumping?(near?1:.65):swing*(near?1:-.78)
+   if(!slide)return pawStride(id,side,near,26,23,4.5,motion)
    g.save();g.translate(side*26,-23)
-   g.rotate(-side*stride*1.18)
+   g.rotate(-side*1.18)
    path(near?fur:deep,0,null,[-5,-6],[-4,11,-6,23,1,23],[10,24,10,17,4,17],[5,-7])
    g.restore()
   }
@@ -197,7 +198,7 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false){
   path(fur,0,null,[-40,-25],[-49,-56,-14,-46,6,-48],[22,-49,18,-65,37,-61],[49,-52,40,-16,29,-14],[0,-13,-33,-8,-40,-25])
   g.closePath();g.save();g.clip();markings(id);g.restore()
   for(const side of [-1,1])leg(side,true)
-  g.translate(33,slide?-43:-54);g.rotate(jumping?-.15:slide?.15:.04*swing);face(id,swing)
+  g.translate(33,slide?-43:-54);g.rotate(jumping?-.23*swing:slide?.15:.04*swing);face(id,swing)
  }
  g.restore()
 }
@@ -244,3 +245,45 @@ function speedBurst(){badge(width/2,99,'Speed up!',gold)}
 
 
 
+
+// The stance sweeps backward at ground speed. During recovery the paw
+// swings forward under the body, with a small lead between left and right.
+function pawStride(id,side,near,hip,length,radius,m){
+ const cycle=(m.phase/(2*Math.PI)+(side===1?0:.53)+(near?0:.105))%1
+ const stride=107+m.speed*.095
+ const reach=length*.74
+ const stance=2*reach/stride
+ let x,y
+ if(m.jumping){
+  const pitch=Math.max(-1,Math.min(1,m.vy/810))
+  x=side*length*(near?.98:.7)*(1-.45*Math.abs(pitch))
+  y=length*(.54-.35*pitch*side)
+ }else if(cycle<stance){
+  x=reach-cycle*stride
+  y=length+m.lift
+ }else{
+  const u=(cycle-stance)/(1-stance)
+  x=-reach*Math.cos(Math.PI*u)
+  y=length+m.lift-length*(length<30 ? .31 : .46)*Math.sin(Math.PI*u)
+ }
+ const coat=near?pups[id][2]:id===sadie?'#535760':deep
+ const bend=side*(Math.sin(Math.PI*cycle)*.24+.13)*length
+ const joint=x*.46-bend
+ const toe=y-radius*.65
+ g.save();g.translate(side*hip,-length)
+ path(null,radius*2,coat,[0,-2],[joint*.6,2,joint,toe*.47],[joint+side*3,toe*.77,x,toe])
+ const sock=id===sadie||(id===kota&&near&&side===1)
+ oval(x+radius*.5,toe,radius*1.34,radius*.68,sock?white:coat,sock ? .8 : 0)
+ g.restore()
+}
+function checkpoint(x,km,t){
+ g.save();g.translate(x,ground)
+ const wave=Math.sin(t*5)*6
+ box(-2,-220,4,222,2,deep)
+ oval(0,-222,5,5,gold,1)
+ path('#fff',1.7,deep,[2,-214],[38,-229+wave,64,-196-wave,105,-213+wave],
+  [105,-158+wave],[67,-143-wave,38,-174+wave,2,-159],[2,-214])
+ g.font='bold 19px system-ui';g.textAlign='center';g.fillStyle=deep
+ g.fillText(km+' km',52,-179,93)
+ g.restore()
+}

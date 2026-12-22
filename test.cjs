@@ -48,6 +48,30 @@ dash(run);advance(run,1/120);render(.3)
 assert(run.dash>0&&selected===kota)
 mode='choose';choose(1);menu()
 assert.equal(selected,0)
+const drawFlag=checkpoint
+const flags=[]
+checkpoint=(x,km,t)=>{flags.push([x,km]);drawFlag(x,km,t)}
+for(const km of [1,2,10,100]){
+ start()
+ run.level=km-1
+ run.distance=km*kilometer-150
+ run.speed=speedAt(run.level)
+ run.next=km*kilometer-120
+ advance(run,1/120)
+ render(0)
+ assert.equal(flags.at(-1)[1],km)
+ assert.equal(flags.at(-1)[0],playerX+km*kilometer-run.distance)
+ assert(run.items.filter(i=>i.kind!=='bone').every(i=>i.x>=km*kilometer+600))
+ run.distance=km*kilometer-1
+ advance(run,1/120)
+ assert.equal(run.level,km)
+ assert.equal(run.speed,speedAt(km))
+ render(0)
+ assert(flags.at(-1)[0]<playerX)
+ mode='choose'
+}
+checkpoint=drawFlag
+console.log('Flag position and speed transitions passed')
 const drawDog=dog
 let feet
 dog=(...args)=>{feet=args[2];drawDog(...args)}
@@ -106,9 +130,9 @@ assert.deepEqual(heights,new Set([104,122,140]))
 const milestone=newRun()
 milestone.next=12000;milestone.distance=9995
 advance(milestone,1/120)
-assert.equal(milestone.speed,300);assert.equal(milestone.boost,0)
+assert.equal(milestone.speed,390);assert.equal(milestone.boost,0)
 advance(milestone,1/120)
-assert(milestone.speed>300);assert.equal(milestone.boost,1.2)
+assert(milestone.speed>390);assert.equal(milestone.boost,1.2)
 for(let i=0;i<150;i++)advance(milestone,1/120)
 assert.equal(milestone.boost,0)
 const elevated=newRun()
@@ -124,7 +148,7 @@ for(const kind of ['branch','thorns']){
  for(const useMove of [true,false]){
   const state=newRun()
   state.next=2500
-  state.items=[{kind,x:201,half:kind==='branch'?52:99,height:kind==='branch'?190:74}]
+  state.items=[{kind,x:state.speed*.67,half:kind==='branch'?52:state.speed*.33,height:kind==='branch'?190:74}]
   for(let i=0;i<180;i++){
    if(useMove)play(state,state.items[0])
    else if(i===0&&kind==='thorns')state.buffer=.13

@@ -79,6 +79,10 @@ function render(t){
   dog(selected,width/2+9,391,1.86,Math.sin(t*3)*.25,false,true)
   return
  }
+ for(let km=Math.max(1,run.level);km<=run.level+1;km++){
+  const x=playerX+km*kilometer-run.distance
+  if(x>-120&&x<width+10)checkpoint(x,km,t)
+ }
  let surface=0
  for(const p of run.platforms){
   platform(playerX+p.start-run.distance,ground-p.height,p.end-p.start)
@@ -101,7 +105,7 @@ function render(t){
  const y=ground-run.height
  flourish(run,y,selected)
  if(run.slide)slidingDog(selected,y,run.slide)
- else dog(selected,playerX,y,1,run.distance*.046,!run.grounded)
+ else dog(selected,playerX,y,1,run.stride*2*Math.PI,!run.grounded,false,false,run.vy,run.landing,run.speed)
  el('dash').style.opacity=run.dashed?'.45':'1'
  el('slide').style.opacity=run.grounded?'1':'.5'
  if(run.boost)speedBurst(run)

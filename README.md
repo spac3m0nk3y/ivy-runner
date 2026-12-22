@@ -10,7 +10,7 @@ Open index.html in a browser. No installation or build required.
 - Best distance and collected bones are saved in the current browser when storage is available.
 
 Run the simulation checks with Node.js using `node test.cjs`.
-Jump through grass-topped platforms to land on them. You can jump again from the top or run off the edge. Bone trails vary each run. A dust burst signals a speed increase every 1,000 meters.
+Jump through grass-topped platforms to land on them. You can jump again from the top or run off the edge. Bone trails vary each run. A white flag marks each kilometer. Passing it increases your speed and kicks up a dust burst.
 
 ## Special moves
 

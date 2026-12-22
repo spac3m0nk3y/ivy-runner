@@ -1,13 +1,16 @@
 ﻿const ground=402, playerX=100
+const kilometer=10000
 function newRun(){
- return {distance:0,bones:0,speed:300,level:0,boost:0,height:0,vy:0,grounded:true,
+ return {distance:0,bones:0,speed:speedAt(0),stride:0,landing:0,level:0,boost:0,height:0,vy:0,grounded:true,
   slide:0,dash:0,dashed:false,sequence:0,buffer:0,items:[],platforms:[],next:430,dead:false,sparks:[]}
 }
-// Ten scrolling units per meter. Keep increasing toward 600 units/sec.
-function speedAt(level){return 300+300*level/(level+6)}
+// Ten scrolling units per meter. Keep increasing toward 720 units/sec.
+function speedAt(level){return 390+330*level/(level+6)}
 function spawn(r,random){
+ const flag=Math.round(r.next/kilometer)*kilometer
+ if(flag&&Math.abs(r.next-flag)<600)r.next=flag+600
  const x=r.next
- const speed=speedAt(Math.floor(x/10000))
+ const speed=speedAt(Math.floor(x/kilometer))
  const index=r.sequence++
  const roll=random()
  const kind=index===1?'branch':index===2?'thorns':index<4?'log':roll<.2?'branch':roll<.42?'thorns':'log'
@@ -54,11 +57,12 @@ function dash(r){
 }
 function advance(r,dt,random=Math.random){
  if(r.dead)return
+ const wasGrounded=r.grounded
  const rushing=r.dash>0
  r.distance+=r.speed*(dt+1.5*Math.min(dt,r.dash))
  r.dash=Math.max(0,r.dash-dt)
  r.slide=Math.max(0,r.slide-dt)
- const level=Math.floor(r.distance/10000)
+ const level=Math.floor(r.distance/kilometer)
  r.boost=Math.max(0,r.boost-dt)
  if(level!==r.level){
   r.level=level
@@ -79,6 +83,9 @@ function advance(r,dt,random=Math.random){
  }
  if(r.height<=floor){r.height=floor;r.vy=0;r.grounded=true;r.dashed=false}
  else r.slide=0
+ r.landing=Math.max(0,r.landing-dt)
+ if(r.grounded&&!wasGrounded){r.landing=.14;r.stride=0}
+ if(r.grounded&&!r.slide)r.stride=(r.stride+r.speed*dt/(107+r.speed*.095))%1
  for(const item of r.items){
   const dx=item.x-r.distance
   if(item.kind==='bone'){
