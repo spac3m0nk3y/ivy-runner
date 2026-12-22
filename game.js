@@ -76,7 +76,7 @@ function render(t){
   }
  }
  oval(playerX,ground+1,39-run.height*.1,6,'#753f2866')
- dog(selected,playerX,ground,1,run.distance*.046,run.height>0)
+ dog(selected,playerX,ground-run.height,1,run.distance*.046,run.height>0)
  box(14,14,221,51,24,deep)
  g.font='bold 22px system-ui';g.fillStyle=white
  g.fillText(Math.floor(run.distance/10)+' m',30,47)

@@ -22,6 +22,30 @@ const document={querySelector:k=>nodes[k]??={getContext:()=>ctx,clientWidth:390,
 const window={addEventListener:noop,devicePixelRatio:2},localStorage={},requestAnimationFrame=noop
 eval('"use strict";'+['run','park','game'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 for(let i=0;i<3;i++){choose(1);render(0)}
+const drawDog=dog
+let feet
+dog=(...args)=>{feet=args[2];drawDog(...args)}
+for(const speed of [300,420,525])for(const height of [43,65]){
+ start()
+ run.distance=(speed-300)/.012
+ run.next=run.distance+2000
+ run.items=[{kind:height===65?'stump':'log',height,x:run.distance+speed*.39}]
+ canvas.onpointerdown({preventDefault:noop})
+ const arc=[]
+ for(let n=0;n<108;n++){
+  advance(run,1/120)
+  render(n/120)
+  assert(!run.dead)
+  assert.equal(feet,ground-run.height)
+  if(Math.abs(run.items[0]?.x-run.distance)<48)assert(feet<ground-height)
+  arc.push(feet)
+ }
+ assert(arc[0]>arc[24]&&arc[24]>arc[47]&&arc[47]<arc[72])
+ assert.equal(arc.at(-1),ground)
+ mode='choose'
+ choose(1)
+}
+console.log('Rendered jump arc, clearance and landing passed')
 start();canvas.onpointerdown({preventDefault:noop})
 frame(last+40);assert(run.height>0)
 pause();assert.equal(mode,'paused');pause()
