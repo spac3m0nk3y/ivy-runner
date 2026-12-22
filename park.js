@@ -2,7 +2,7 @@
 const deep='#243d50',white='#fffefa',ink='#211f21',melon='#ef805f',mint='#a7d6c9',rose='#edc1c8',gold='#dfc574',cream='#f9ead2'
 const pups=[
  ['Ivy','Golden Retriever',gold,melon],
- ['Pepper','Dalmatian',cream,mint],
+ ['Winston','Labradoodle','#888e96',mint],
  ['Sadie','Long legs','#292e36',gold],
  ['Kota','Shaggy pup','#30313b','#e67999']
 ]
@@ -50,30 +50,78 @@ function kotaFace(phase){
 function face(id,phase){
  const [,,fur,collar]=pups[id]
  path(fur,0,null,[-17,16],[-18,-1,-15,-20,0,-20],[14,-21,14,-9,31,-8],[40,5,20,8,9,8],[6,18],[-17,16])
- if(id===1)oval(4,-11,6,7,deep)
- oval(6,-10,1.45,2,id===1?white:ink)
+ oval(6,-10,1.45,2,ink)
  oval(31,-6,4.1,4.8,ink,0,-.25)
  oval(1,-4,3,1.6,rose)
  path(melon,1,ink,[12,4],[13,17,20,12,19,6])
  pen([8,0],[12,9,25,5])
  g.save();g.translate(-11,-14);g.rotate(.28+phase*.26)
- path(id===1?deep:fur,1.1,ink,[0,0],[-9,2,-16,25,-6,26],[2,27,4,10,4,4])
+ path(fur,1.1,ink,[0,0],[-9,2,-16,25,-6,26],[2,27,4,10,4,4])
  g.restore()
  pen([-5,-19],[-6,-23,-10,-24])
  pen([-1,-19],[0,-24,-2,-26])
  path(collar,0,null,[-17,10],[-8,14,9,10],[7,15],[-10,19,-17,14])
  oval(5,16,2.4,3,collar,1)
 }
-function markings(id){
- if(id===1){
-  for(const [x,y,r] of [[-25,-27,6],[-12,-41,7],[5,-28,5],[18,-39,6],[-7,-19,3]])oval(x,y,r,r*.83,deep,0,x)
- }else{
-  for(let i=0;i<5;i++){
-   const x=-30+i*11
-   if(!id)path(null,1,white,[x,-38],[x+9,-31,x+10,-19])
-   else for(let j=0;j<3;j++)path(null,1.3,cream,[x+j%2*5,-39+j*8],[x+2+j%2*5,-36+j*8])
-  }
+function markings(){
+ for(let i=0;i<5;i++){
+  const x=-30+i*11
+  path(null,1,white,[x,-38],[x+9,-31,x+10,-19])
  }
+}
+const winston=pups.findIndex(p=>p[0]==='Winston')
+function winstonBody(swing,portrait,jumping,slide,motion){
+ const [,,fur,collar]=pups[winston],shade='#555d69',silver='#ced1d2'
+ function curl(x,y){
+  path(null,1.3,silver,[x,y],[x-4,y-4,x+4,y-7,x+4,y-2],[x+8,y-5,x+10,y-1,x+8,y+1])
+ }
+ g.save()
+ if(slide){g.translate(0,9);g.scale(1,.45)}
+ g.save();g.translate(portrait?-24:-32,portrait?-9:-61);g.rotate(.16+swing*.25)
+ path(null,7,fur,[0,0],[-28,3,-48,-17,-34,-25],[-22,-32,-17,-17,-26,-17])
+ oval(-30,-23,10,7,fur)
+ curl(-35,-21)
+ g.restore()
+ if(portrait){
+  path(fur,0,null,[-24,0],[-45,-15,-15,-43,-9,-69],[-4,-99,3,-108,21,-100],[32,-92,33,-58,20,-47],[8,-32,-5,-7,-24,0])
+  path(shade,1,ink,[-28,-2],[-44,-22,-20,-48,-10,-36],[1,-25,-11,-15,-9,-9],[6,-8,6,1,-4,0],[-28,-2])
+  for(const x of [3,20]){
+   path(fur,1,ink,[x,-55],[x+2,-5],[x+1,2,x+18,1,x+14,-4],[x+9,-7],[x+9,-57])
+   pen([x+10,-3],[x+11,0])
+  }
+  path(null,1.1,shade,[21,-84],[9,-77,13,-60,19,-53])
+  curl(-24,-25);curl(-5,-61)
+  g.translate(12,-103);g.rotate(-.08+swing*.15)
+ }else{
+  function legs(near){
+   for(const side of [-1,1]){
+    if(slide){
+     path(null,8,near?fur:shade,[side*28,-48],[side*46,-24,side*(near?80:68),-23])
+    }else pawStride(winston,side,near,28,49,4,motion)
+   }
+  }
+  legs(false)
+  path(fur,0,null,[-41,-54],[-44,-80,-15,-72,0,-71],[20,-70,18,-94,38,-88],[47,-80,49,-44,31,-40],[12,-36,6,-60,-14,-53],[-29,-38,-38,-43,-41,-54])
+  legs(true)
+  path(null,1.2,shade,[-33,-63],[-17,-70,-13,-53,-23,-46])
+  path(null,1.2,shade,[32,-68],[17,-66,19,-50,25,-45])
+  curl(-9,-61);curl(6,-56)
+  g.translate(34,slide?-76:-87);g.rotate(jumping?-.22*swing:.04*swing)
+ }
+ path(fur,0,null,[-17,16],[-23,-6,-11,-23,3,-21],[18,-20,13,-8,30,-8],[36,1,31,11,16,10],[8,10,9,17,5,18])
+ for(const [x,y,r] of [[-14,-14,8],[-6,-20,8],[3,-21,7],[11,-17,6]])oval(x,y,r,r,fur)
+ oval(21,2,13,8,silver)
+ oval(30,-5,5,4,ink)
+ oval(7,-10,2.1,2.6,ink);oval(7.6,-11,.7,.7,white)
+ path(melon,1,ink,[15,5],[15,17,23,15,22,5])
+ pen([11,1],[15,8,26,4])
+ g.save();g.translate(-12,-13);g.rotate(.25+swing*.28)
+ path(shade,1,ink,[0,-1],[-15,-3,-17,24,-10,26],[-9,31,0,30,0,24],[6,24,6,6,0,-1])
+ curl(-10,18);g.restore()
+ curl(-4,-17)
+ path(collar,0,null,[-17,11],[-7,15,10,11],[8,16],[-5,20,-17,16])
+ oval(5,18,2.5,3,gold,1)
+ g.restore()
 }
 // Kota keeps the shared paw baseline, with a narrow waist and longer shins.
 function kotaBody(swing,portrait,jumping,slide,motion){
@@ -168,7 +216,8 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false,vy=0,landing=0
   motion.lift=jumping?0:2-2*Math.cos(phase*2)-5*Math.sin(Math.PI*landing/.14)
   g.translate(0,-motion.lift)
  }
- if(id===kota)kotaBody(swing,portrait,jumping,slide,motion)
+ if(id===winston)winstonBody(swing,portrait,jumping,slide,motion)
+ else if(id===kota)kotaBody(swing,portrait,jumping,slide,motion)
  else if(id===sadie)sadieBody(swing,portrait,jumping,slide,motion)
  else if(portrait){
   g.save();g.translate(-22,-10);g.rotate(swing*.6)
@@ -185,7 +234,7 @@ function dog(id,x,y,size,phase,jumping,portrait=false,slide=false,vy=0,landing=0
  }else{
   if(slide){g.translate(0,9);g.scale(1.12,.56)}
   g.save();g.translate(-34,-32);g.rotate((slide?.13:.48)+swing*.28)
-  path(id===1?deep:fur,1,ink,[2,0],[-17,4,-32,-5,-37,-14],[-40,-23,-28,-14,-20,-13],[-6,-9,3,-12,6,-8])
+  path(fur,1,ink,[2,0],[-17,4,-32,-5,-37,-14],[-40,-23,-28,-14,-20,-13],[-6,-9,3,-12,6,-8])
   g.restore()
   function leg(side,near){
    if(!slide)return pawStride(id,side,near,26,23,4.5,motion)
@@ -266,7 +315,7 @@ function pawStride(id,side,near,hip,length,radius,m){
   x=-reach*Math.cos(Math.PI*u)
   y=length+m.lift-length*(length<30 ? .31 : .46)*Math.sin(Math.PI*u)
  }
- const coat=near?pups[id][2]:id===sadie?'#535760':deep
+ const coat=near?pups[id][2]:id===sadie?'#535760':id===winston?'#555d69':deep
  const bend=side*(Math.sin(Math.PI*cycle)*.24+.13)*length
  const joint=x*.46-bend
  const toe=y-radius*.65

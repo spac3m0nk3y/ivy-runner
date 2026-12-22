@@ -1,6 +1,6 @@
 ﻿# Ivy Runner
 
-Pick Ivy the Golden Retriever, Pepper the Dalmatian, Sadie, or Kota. Follow the golden bone trails over fallen logs and tree stumps as the park scrolls faster.
+Pick Ivy the Golden Retriever, Winston the gray Labradoodle, Sadie, or Kota. Follow the golden bone trails over fallen logs and tree stumps as the park scrolls faster.
 
 Open index.html in a browser. No installation or build required.
 

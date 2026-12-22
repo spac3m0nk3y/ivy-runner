@@ -76,7 +76,7 @@ function render(t){
    dog((selected+pups.length-1)%pups.length,width*.17,395,1.42,Math.sin(t*2)*.35,false,true)
    dog((selected+1)%pups.length,width*.84,395,1.42,Math.cos(t*2)*.35,false,true)
   }
-  dog(selected,width/2+9,391,1.86,Math.sin(t*3)*.25,false,true)
+  dog(selected,width/2+9,391,1.68,Math.sin(t*3)*.25,false,true)
   return
  }
  for(let km=Math.max(1,run.level);km<=run.level+1;km++){
