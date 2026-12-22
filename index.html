@@ -29,6 +29,16 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:22px
 #moves:not([hidden]){display:flex;justify-content:space-between}
 #moves button{font-size:14px;padding:11px 18px;background:#ffda57;touch-action:none;user-select:none}
 #moves #dash{background:#73f1e3}
+
+body{background:#211e1b;color:#f6e5c3}
+#park{box-shadow:0 6px #120f0d;border-radius:5px}
+h1{font-family:Georgia,serif;color:#231c16;-webkit-text-stroke:.045em #fff3d4;text-shadow:2px 3px #ffe8bd;transform:rotate(-3deg);top:8%}
+h1 span{color:#ab2617}
+button,#name,#caption{font-family:Georgia,serif;border-radius:4px}
+#start,#moves #slide{background:#ac291b;color:#fff2d0;box-shadow:0 4px #571e15}
+#moves #dash,#caption,#pick button{background:#ffefcf;color:#241e15}
+#name{background:#211c17}
+#best{color:#efbc73}
 </style>
 <main>
 <div id="park">
@@ -45,5 +55,5 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:22px
 </div>
 <footer><span>Tap / Space to jump &nbsp; &bull; &nbsp; S / &darr; slide &nbsp; &bull; &nbsp; D / Shift air dash once per jump</span><span id="best"></span></footer>
 </main>
-<script src="run.js"></script><script src="park.js"></script><script src="game.js"></script>
+<script src="run.js"></script><script src="park.js"></script><script src="ink.js"></script><script src="game.js"></script>
 </html>

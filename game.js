@@ -69,7 +69,7 @@ window.onkeydown=e=>{
 window.onblur=()=>{if(mode==='run')pause()}
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')pause()}
 function render(t){
- scene(width,run.distance)
+ scene(width,run.distance,t)
  if(mode!=='run'){
   oval(width/2,394,97,12,'#18523880')
   dog(selected,width/2-8,394,1.73,Math.sin(t*3)*.25,false,true)
@@ -95,7 +95,7 @@ function render(t){
  }
  oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#753f2866')
  const y=ground-run.height
- if(run.dash)dashTrail(y)
+ flourish(run,y,selected)
  if(run.slide)slidingDog(selected,y,run.slide)
  else dog(selected,playerX,y,1,run.distance*.046,!run.grounded)
  el('dash').style.opacity=run.dashed?'.45':'1'
@@ -113,7 +113,7 @@ function render(t){
   if(dx<run.speed*1.25&&dx+playerX>width-65){
    const low=upcoming.kind==='branch'
    box(width-205,133,195,35,16,deep)
-   g.fillStyle=low?'#ffdb57':'#85fff3'
+   g.fillStyle=low?'#ffdb57':'#ffeed4'
    g.font='bold 16px system-ui'
    g.fillText(low?'NEXT: SLIDE':'NEXT: JUMP + DASH',width-188,156)
   }
@@ -125,7 +125,14 @@ function frame(now){
  while(acc>=1/120){
   acc-=1/120
   if(mode!=='run')continue
+  const grounded=run.grounded
+  const oldY=ground-run.height
   advance(run,1/120)
+  run.ripple=Math.max(0,(run.ripple||0)-1/120)
+  if(grounded!==run.grounded){
+   run.contactY=grounded?oldY:ground-run.height
+   run.ripple=.36
+  }
   if(run.dead){
    mode='over';best=Math.max(best,Math.floor(run.distance/10));wallet+=run.bones
    try{localStorage.ivyRunner=JSON.stringify({best,wallet})}catch{}

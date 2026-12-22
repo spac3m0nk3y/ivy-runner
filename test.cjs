@@ -30,7 +30,7 @@ const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=
 const nodes={}
 const document={querySelector:k=>nodes[k]??={getContext:()=>ctx,clientWidth:390,clientHeight:436},getElementById:k=>nodes[k]??={style:{}}}
 const window={addEventListener:noop,devicePixelRatio:2},localStorage={},requestAnimationFrame=noop
-eval('"use strict";'+['run','park','game'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+eval('"use strict";'+['run','park','ink','game'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 for(let i=0;i<3;i++){choose(1);render(0)}
 const drawDog=dog
 let feet
@@ -59,7 +59,7 @@ for(const level of [0,4,18])for(const height of [43,65]){
 }
 console.log('Rendered jump arc, clearance and landing passed')
 start();canvas.onpointerdown({preventDefault:noop})
-frame(last+40);assert(run.height>0)
+frame(last+40);assert(run.height>0);assert(run.ripple>0&&run.contactY===ground)
 pause();assert.equal(mode,'paused');pause()
 for(let n=0;n<50;n++)frame(last+50)
 assert.equal(mode,'over');assert(best>0)
