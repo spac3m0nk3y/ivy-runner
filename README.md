@@ -1,18 +1,20 @@
 ﻿# Ivy Runner
 
-Pick Ivy the Golden Retriever, Winston the gray Labradoodle, Sadie, or Kota. Follow the golden bone trails over fallen logs and tree stumps as the park scrolls faster.
+Open index.html in a browser or use the standalone Ivy-Runner-mobile.html.
+Choose Ivy, Winston, Sadie or Kota.
 
-Open index.html in a browser. No installation or build required.
+## Level 1 / Backyard escape
 
-- Choose a dog with the arrows and select Start run.
-- Tap the park, press Space, or use the up arrow to jump.
-- Press P or use the pause button to take a break.
-- Best distance and collected bones are saved in the current browser when storage is available.
+Walk into a crate to push it. The wide crate moves more slowly than the little one. Use the workbench and stack the crates to make steps up to the fence. Jump down onto the far lawn to escape. Press R or tap Reset to try again.
 
-Run the simulation checks with Node.js using `node test.cjs`.
-Jump through grass-topped platforms to land on them. You can jump again from the top or run off the edge. Bone trails vary each run. A white flag marks each kilometer. Passing it increases your speed and kicks up a dust burst.
+## Level 2 / Park
 
-## Special moves
+Stomp the three pink pads, then reach the flag. Collect up to 30 bones along the way. Dash and stomp unlock here.
 
-- Slide under leafy branches with S, Down, or the Slide button. Start just before the branch. A jump cancels the slide.
-- Jump before the red thorn bed, then press D, Shift, or Air Dash near the top of your jump. Dashing holds your height and accelerates you for 0.2 seconds. Land on a platform or the ground to recharge.
+- Move with A/D or left/right. Release to stop.
+- Jump with Space, W, up or a tap on the park.
+- Press S or down in midair to butt stomp. The shockwave clears nearby enemies.
+- Press Shift to dash once per jump in the direction you face.
+- Use the on-screen buttons on touch devices. P or Escape pauses.
+
+Run node test.cjs to simulate a complete course and check movement, combat and rendering.

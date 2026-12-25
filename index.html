@@ -6,18 +6,18 @@
 <link rel="stylesheet" href="style.css">
 <main>
 <div id="park">
-<canvas aria-label="Ivy Runner. Jump over obstacles and collect golden bones."></canvas>
+<canvas aria-label="Ivy Runner. Push crates into steps and escape the backyard."></canvas>
 <div id="menu">
 <h1>Ivy <span>Runner</span></h1>
 <div id="caption">Choose your pup</div>
 <div id="pick"><button id="prev" aria-label="Previous dog">&#8249;</button><button id="next" aria-label="Next dog">&#8250;</button></div>
 <div id="name"></div>
-<button id="start">Start run &#9654;</button>
+<button id="start">Play &#9654;</button>
 </div>
-<div id="moves" hidden><button id="slide">SLIDE &darr;</button><button id="dash">AIR DASH &raquo;</button></div>
+<div id="moves" hidden><button id="left" aria-label="Left">◀</button><button id="right" aria-label="Right">▶</button><button id="reset">Reset</button><button id="dash">Dash</button><button id="stomp">Stomp</button><button id="jump">Jump</button></div>
 <button hidden id="pause" aria-label="Pause game">II</button>
 </div>
-<footer><span>Tap / Space to jump &nbsp; &bull; &nbsp; S / &darr; slide &nbsp; &bull; &nbsp; D / Shift air dash once per jump</span><span id="best"></span></footer>
+<footer><span>Walk into crates to push them</span><span id="best"></span></footer>
 </main>
 <script src="run.js"></script><script src="park.js"></script><script src="ink.js"></script><script src="game.js"></script>
 </html>

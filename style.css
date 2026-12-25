@@ -24,3 +24,9 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:18px
 #moves #dash{background:#a7d6c9}
 @media(max-width:650px){#park{border-radius:0}footer{justify-content:center;font-size:13px}}
 @media(max-height:530px){#park{height:96svh}footer{display:none}#start{padding:6px 20px}#name{font-size:14px;bottom:19%}#caption{top:21%}}
+#moves{gap:5px}
+#moves button{touch-action:none;padding:12px clamp(7px,2vw,20px);min-width:42px;font-size:clamp(12px,3vw,16px)}
+#moves #dash{margin-left:auto}
+#moves #left,#moves #right{background:white}
+#moves #jump{background:#f9ce65}
+#caption{max-width:97%;font-size:clamp(11px,3vw,17px)}

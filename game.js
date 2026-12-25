@@ -1,8 +1,7 @@
 ﻿const el=id=>document.getElementById(id)
-let width,selected=0,mode='choose',run=newRun(),best=0,wallet=0
+let width,selected=0,mode='choose',run=backyard(),best=0
 try{
- const saved=JSON.parse(localStorage.ivyRunner)
- best=saved.best||0;wallet=saved.wallet||0
+ best=Number(localStorage.ivyParkBest)||0
 }catch{}
 function resize(){
  width=540*canvas.clientWidth/canvas.clientHeight
@@ -16,21 +15,27 @@ function choose(n){
  selected=(selected+n+pups.length)%pups.length
  el('name').textContent=pups[selected].slice(0,2).join('  ·  ')
 }
+const held=new Map()
 function menu(){
- const pause=mode==='paused',over=mode==='over'
- el('menu').hidden=mode==='run'
- el('moves').hidden=mode!=='run'
- el('pause').hidden=mode!=='run'
- el('pick').hidden=pause
- el('pick').style.display=pause?'none':'flex'
- document.querySelector('h1').innerHTML=pause?'Paused':over?'Good <span>run!</span>':'Ivy <span>Runner</span>'
- el('caption').textContent=over?Math.floor(run.distance/10)+' m  ·  '+run.bones+' bones  ·  Best '+best+' m':pause?'Ready to keep running?':'Choose your pup'
- el('start').textContent=pause?'Resume ▶':over?'Run again ▶':'Start run ▶'
- el('best').textContent='Best '+best+' m  ·  '+wallet+' bones'
+ held.clear()
+ const playing=mode==='run',paused=mode==='paused'
+ el('menu').hidden=playing
+ el('moves').hidden=el('pause').hidden=!playing
+ el('pick').style.display=paused?'none':'flex'
+ document.querySelector('h1').innerHTML=({choose:'Ivy <span>Runner</span>',paused:'Paused',escaped:'Free <span>at last!</span>',won:'Park <span>cleared!</span>',over:'Try <span>again!</span>'})[mode]||''
+ el('reset').hidden=!run.yard
+ el('dash').hidden=el('stomp').hidden=run.yard
+ el('caption').textContent=mode==='escaped'?'Level 2  /  Stomp three pink pads in the park':mode==='choose'||run.yard?'Level 1  /  Stack the crates to escape the yard':
+ mode==='won'||mode==='over'?run.pads+'/3 pads · '+run.score+'/30 bones':'Butt stomp all 3 pink pads, then reach the flag'
+ el('start').textContent=mode==='escaped'?'Enter park \u25b6':paused?'Resume ▶':'Play ▶'
+ document.querySelector('footer span').textContent=run.yard?
+  'A/D move and push | Space jump | R reset | P pause':
+  'A/D move | Space jump | S stomp in air | Shift air dash | P pause'
+ el('best').textContent='Park best '+best+'/30 bones'
  choose(0)
 }
 function start(){
- if(mode!=='paused')run=newRun()
+ if(mode!=='paused')run=mode==='escaped'||mode==='over'?newRun():backyard()
  mode='run';menu()
 }
 function pause(){
@@ -41,91 +46,84 @@ el('prev').onclick=()=>choose(-1)
 el('next').onclick=()=>choose(1)
 el('start').onclick=start
 el('pause').onclick=pause
-canvas.onpointerdown=e=>{e.preventDefault();if(mode==='run')run.buffer=.13}
-for(const [id,move] of [['slide',slide],['dash',dash]]){
- el(id).onpointerdown=e=>{
+el('reset').onclick=()=>{if(mode==='run'&&run.yard){held.clear();run=backyard()}}
+canvas.onpointerdown=e=>{e.preventDefault();if(mode==='run')action(run,'jump')}
+for(const id of ['left','right','jump','dash','stomp']){
+ const button=el(id)
+ button.onpointerdown=e=>{
   e.preventDefault()
-  if(mode==='run')move(run)
+  if(mode!=='run')return
+  button.setPointerCapture(e.pointerId)
+  held.set(e.pointerId,id)
+  action(run,id)
  }
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>held.delete(e.pointerId)
 }
+const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'jump',Space:'jump',ArrowUp:'jump',ArrowDown:'stomp',KeyS:'stomp',ShiftLeft:'dash',ShiftRight:'dash'}
 window.onkeydown=e=>{
- if(mode==='run'&&['ArrowDown','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){
-  e.preventDefault()
-  if(!e.repeat)(['ArrowDown','KeyS'].includes(e.code)?slide:dash)(run)
-  return
- }
+ const key=keys[e.code]
+ if(key||e.code==='Enter')e.preventDefault()
  if(e.repeat)return
- if(['Space','ArrowUp','Enter'].includes(e.code)){
-  e.preventDefault()
-  if(mode==='run')run.buffer=.13
-  else start()
- }
- if(['KeyP','Escape'].includes(e.code))pause()
- if(mode==='choose'||mode==='over'){
-  if(e.code==='ArrowLeft')choose(-1)
-  if(e.code==='ArrowRight')choose(1)
- }
+ if(['KeyP','Escape'].includes(e.code))return pause()
+ if(mode==='run'){
+  if(e.code==='KeyR')return el('reset').onclick()
+  if(key){held.set(e.code,key);action(run,key)}
+ }else if(key==='jump'||e.code==='Enter')start()
+ else if(mode!=='paused'&&(key==='left'||key==='right'))choose(key==='left'?-1:1)
 }
+window.onkeyup=e=>held.delete(e.code)
 window.onblur=()=>{if(mode==='run')pause()}
 document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')pause()}
 function render(t){
- scene(width,run.distance,t)
+ const r=run
+ if(r.yard&&mode==='run')return drawYard(r,t)
+ const camera=Math.max(0,Math.min(finish+160-width,r.x-width*.45))
+ scene(width,camera,t)
  if(mode!=='run'){
   oval(width/2,393,74,6,'#243d501a')
   if(width>=850&&mode!=='paused'){
-   dog((selected+pups.length-1)%pups.length,width*.17,395,1.42,Math.sin(t*2)*.35,false,true)
-   dog((selected+1)%pups.length,width*.84,395,1.42,Math.cos(t*2)*.35,false,true)
+   for(const side of [-1,1])dog((selected+side+pups.length)%pups.length,width*(.5+.33*side),395,1.42,0,false,true,0,0,0,false,t)
   }
-  dog(selected,width/2+9,391,1.68,Math.sin(t*3)*.25,false,true)
+  dog(selected,width/2+9,391,1.68,0,false,true,0,0,0,false,t)
   return
  }
- for(let km=Math.max(1,run.level);km<=run.level+1;km++){
-  const x=playerX+km*kilometer-run.distance
-  if(x>-120&&x<width+10)checkpoint(x,km,t)
- }
- let surface=0
- for(const p of run.platforms){
-  platform(playerX+p.start-run.distance,ground-p.height,p.end-p.start)
-  if(run.distance>=p.start&&run.distance<=p.end&&run.height>=p.height)surface=p.height
- }
- for(const item of run.items){
-  const x=playerX+item.x-run.distance
-  if(x>width+45+(item.half||0))continue
-  if(item.half){specialObstacle(item,x);continue}
-  if(item.kind==='bone')bone(x,ground-item.height+Math.sin(t*6+x*.02)*3,.88)
-  else obstacle(x,item.height)
- }
- for(const s of run.sparks){
-  for(let i=0;i<6;i++){
-   const a=i*Math.PI/3,r=12+s.age*100,k=5-s.age*12
-   oval(playerX+s.x-run.distance+r*Math.cos(a),ground-s.height+r*Math.sin(a),k,k,'#ed855f')
+ g.save();g.translate(-camera,ground)
+ for(const p of r.platforms){
+  platform(p.start,-p.height,p.end-p.start)
+  if(p.pad){
+   box(p.start,-p.height-10,p.end-p.start,16,8,p.active?mint:rose,2)
+   badge(p.x,-p.height-87,p.active?'✓ Activated':'↓ Butt stomp',p.active?mint:rose)
   }
  }
- oval(playerX,ground-surface+1,39-(run.height-surface)*.1,6,'#243d5026')
- const y=ground-run.height
- flourish(run,y,selected)
- if(run.slide)slidingDog(selected,y,run.slide)
- else dog(selected,playerX,y,1,run.stride*2*Math.PI,!run.grounded,false,run.vy,run.landing,run.speed)
- el('dash').style.opacity=run.dashed?'.45':'1'
- el('slide').style.opacity=run.grounded?'1':'.5'
- if(run.boost)speedBurst(run)
- box(14,14,221,51,24,deep)
- g.font='bold 22px system-ui';g.fillStyle=white
- g.fillText(Math.floor(run.distance/10)+' m',30,47)
- bone(153,40,.8)
- g.fillStyle=white;g.fillText(run.bones,179,47)
- // Preview hazards before they enter a narrow viewport at high speed.
- const upcoming=run.items.find(i=>i.half&&i.x>run.distance)
- if(upcoming){
-  const dx=upcoming.x-run.distance
-  if(dx<run.speed*1.25&&dx+playerX>width-65){
-   const low=upcoming.kind==='branch'
-   box(width-205,133,195,35,16,deep)
-   g.fillStyle=low?'#ffdb57':'#ffeed4'
-   g.font='bold 16px system-ui'
-   g.fillText(low?'NEXT: SLIDE':'NEXT: JUMP + DASH',width-188,156)
+ for(const b of r.bones)if(!b.taken)bone(b.x,-b.y+3*Math.sin(t*4+b.x),.78)
+ for(const e of r.enemies){
+  const y=-18+3*Math.sin(t*7+e.home)
+  oval(e.x,y,25,-y,'#955876',2)
+  for(const side of [-1,1]){
+   oval(e.x+side*9,y,5,6,white)
+   oval(e.x+side*9,y,2,3,ink)
+   pen([e.x+side*4,y-4],[e.x+side*15,y-10])
   }
  }
+ if(r.wave){
+  g.save();g.globalAlpha=r.wave/.32
+  oval(r.hitX,-r.hitY,125*(1-r.wave/.32),12,gold,2)
+  g.restore()
+ }
+ g.save();g.translate(r.x,-r.height);g.scale(r.face,1)
+ if(r.hurt&&Math.floor(r.hurt*12)%2)g.globalAlpha=.45
+ if(r.stomp){
+  for(const x of [-25,0,25])pen([x,-95],[x,-70])
+  g.translate(0,-19);g.rotate(-.72)
+ }
+ if(r.dash)for(const y of [-40,-26,-12])pen([-105,y],[-55,y])
+ drawPlayer(selected,r)
+ g.restore();g.restore()
+ checkpoint(finish-camera,r.pads===3?'Finish':'Locked',t)
+ badge(82,36,'♥ '+r.health+'    Pads '+r.pads+'/3',rose)
+ badge(238,36,r.score+'/30 bones',gold)
+ const target=r.platforms.find(p=>p.pad&&!p.active)?.x??finish
+ if(target<camera||target>camera+width)badge(width/2,436,target<camera?'← Pink pad':r.pads===3?'Finish →':'Pink pad →',cream)
 }
 let last=performance.now(),acc=0
 function frame(now){
@@ -133,17 +131,12 @@ function frame(now){
  while(acc>=1/120){
   acc-=1/120
   if(mode!=='run')continue
-  const grounded=run.grounded
-  const oldY=ground-run.height
-  advance(run,1/120)
-  run.ripple=Math.max(0,(run.ripple||0)-1/120)
-  if(grounded!==run.grounded){
-   run.contactY=grounded?oldY:ground-run.height
-   run.ripple=.36
-  }
-  if(run.dead){
-   mode='over';best=Math.max(best,Math.floor(run.distance/10));wallet+=run.bones
-   try{localStorage.ivyRunner=JSON.stringify({best,wallet})}catch{}
+  const inputs=[...held.values()]
+  advance(run,1/120,Number(inputs.includes('right'))-Number(inputs.includes('left')))
+  if(run.won||!run.health){
+   mode=run.yard?'escaped':run.won?'won':'over'
+   best=Math.max(best,run.score)
+   try{localStorage.ivyParkBest=best}catch{}
    menu()
   }
  }
@@ -152,4 +145,3 @@ function frame(now){
 }
 menu()
 requestAnimationFrame(frame)
-

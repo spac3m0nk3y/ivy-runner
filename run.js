@@ -1,106 +1,159 @@
-﻿const ground=402, playerX=100
-const kilometer=10000
+﻿const ground=402, finish=3060
 function newRun(){
- return {distance:0,bones:0,speed:speedAt(0),stride:0,landing:0,level:0,boost:0,height:0,vy:0,grounded:true,
-  slide:0,dash:0,dashed:false,sequence:0,buffer:0,items:[],platforms:[],next:430,dead:false,sparks:[]}
+ const platforms=[
+  [220,410,85],[465,680,170,true],[765,940,95],
+  [1090,1260,90],[1340,1500,180],[1620,1830,130,true],
+  [1970,2120,70],[2240,2400,150],[2510,2650,85],
+  [2730,2940,175,true]
+ ].map(([start,end,height,pad=false])=>({start,end,height,pad,active:false,x:(start+end)/2}))
+ const bones=platforms.flatMap(p=>[-45,0,45].map(dx=>({x:p.x+dx,y:p.height+42})))
+ return {idle:0,x:90,height:0,vx:0,vy:0,face:1,grounded:true,stride:0,landing:0,
+  buffer:0,grace:0,dash:0,dashed:false,stomp:false,wave:0,health:3,hurt:0,
+  platforms,bones,score:0,pads:0,time:0,won:false,
+  enemies:[800,1270,1900,2520].map(home=>({home,x:home}))}
 }
-// Ten scrolling units per meter. Keep increasing toward 720 units/sec.
-function speedAt(level){return 390+330*level/(level+6)}
-function spawn(r,random){
- const flag=Math.round(r.next/kilometer)*kilometer
- if(flag&&Math.abs(r.next-flag)<600)r.next=flag+600
- const x=r.next
- const speed=speedAt(Math.floor(x/kilometer))
- const index=r.sequence++
- const roll=random()
- const kind=index===1?'branch':index===2?'thorns':index<4?'log':roll<.2?'branch':roll<.42?'thorns':'log'
- if(kind!=='log'){
-  const low=kind==='branch'
-  const half=low?52:speed*.33
-  r.items.push({x,kind,half,height:low?190:74})
-  for(let i=-2;i<=2;i++){
-   r.items.push({kind:'bone',x:x+i*half*.41,height:low?21:178-i*i*5})
-  }
-  r.next+=speed*(2.1+random()*.38)
-  return
+function action(r,key){
+ if(key==='jump'&&!r.stomp)r.buffer=.13
+ if(r.yard||r.grounded||r.stomp)return
+ if(key==='dash'&&!r.dashed){
+  r.dash=.16;r.dashed=true;r.vy=0
  }
- const high=random()<.4
- r.items.push({x,kind:high?'stump':'log',height:high?65:43})
- const coin=(offset,height)=>r.items.push({kind:'bone',x:x+offset,height})
- const raised=x===430||random()<.52
- if(raised){
-  const height=[104,122,140][Math.floor(random()*3)]
-  const end=speed*(.61+random()*.13)
-  r.platforms.push({start:x-speed*.23,end:x+end,height})
-  // Rewards follow the landing zone, with a different spacing on each ledge.
-  for(let offset=-18+random()*32;offset<end-12;offset+=47+random()*22){
-   coin(offset,height+31+random()*13)
-  }
- }else{
-  const center=(random()-.5)*42
-  const spacing=speed*(.12+random()*.03)
-  for(let i=-2;i<=2;i++){
-   if(random()<.8||i===0)coin(center+i*spacing,178-i*i*16+random()*12)
-  }
- }
- if(random()<.75)coin(speed*(.94+random()*.1),32+random()*18)
- r.next+=Math.max(485,speed*(1.96+random()*.45))
-}
-const slideDuration=.8
-function slide(r){
- if(r.grounded&&!r.slide&&!r.dead){r.slide=slideDuration;r.buffer=0}
-}
-function dash(r){
- if(!r.grounded&&!r.dashed&&!r.dead){
-  r.dash=.2
-  r.dashed=true
+ if(key==='stomp'){
+  r.stomp=true;r.dash=r.buffer=r.grace=r.vx=0;r.vy=-990
  }
 }
-function advance(r,dt,random=Math.random){
- if(r.dead)return
- const wasGrounded=r.grounded
- const rushing=r.dash>0
- r.distance+=r.speed*(dt+1.5*Math.min(dt,r.dash))
- r.dash=Math.max(0,r.dash-dt)
- r.slide=Math.max(0,r.slide-dt)
- const level=Math.floor(r.distance/kilometer)
- r.boost=Math.max(0,r.boost-dt)
- if(level!==r.level){
-  r.level=level
-  r.speed=speedAt(level)
-  r.boost=1.2
+function advance(r,dt,dir){
+ if(r.yard)advanceYard(r,dt,dir)
+ else advancePark(r,dt,dir)
+ const resting=r.grounded&&!dir&&!r.pushing&&!r.landing&&Math.abs(r.vx)<1
+ if(resting&&!r.idle)r.idleClock={}
+ r.idle=resting?r.idle+dt:0
+}
+function advancePark(r,dt,dir){
+ r.time+=dt
+ for(const k of ['hurt','wave','landing','grace','dash','buffer'])r[k]=Math.max(0,r[k]-dt)
+ if(r.grounded)r.grace=.09
+ if(r.buffer&&r.grace&&!r.stomp){
+  r.buffer=r.grace=0;r.vy=700;r.grounded=false
  }
- while(r.next<r.distance+1350)spawn(r,random)
- r.platforms=r.platforms.filter(p=>p.end>r.distance-170)
- if(r.buffer>0&&r.grounded){r.vy=810;r.buffer=0;r.slide=0}
- r.buffer=Math.max(0,r.buffer-dt)
- const previous=r.height
- if(!rushing){r.vy-=2040*dt;r.height+=r.vy*dt}
- r.grounded=false
- // Only catch the paws when crossing a surface from above.
- let floor=0
+ if(r.dash)r.vx=r.face*720
+ else if(!r.stomp){
+  if(dir)r.face=dir
+  const step=dt*2600
+  r.vx+=Math.max(-step,Math.min(step,dir*300-r.vx))
+ }
+ r.x=Math.max(48,Math.min(finish+50,r.x+r.vx*dt))
+ const old=r.height
+ if(!r.dash)r.vy-=1800*dt
+ r.height+=r.vy*dt
+ let floor=0,surface
  for(const p of r.platforms){
-  if(r.distance>=p.start&&r.distance<=p.end&&previous>=p.height)floor=Math.max(floor,p.height)
+  if(r.x>=p.start&&r.x<=p.end&&old>=p.height&&p.height>floor){
+   floor=p.height;surface=p
+  }
  }
- if(r.height<=floor){r.height=floor;r.vy=0;r.grounded=true;r.dashed=false}
- else r.slide=0
- r.landing=Math.max(0,r.landing-dt)
- if(r.grounded&&!wasGrounded){r.landing=.14;r.stride=0}
- if(r.grounded&&!r.slide)r.stride=(r.stride+r.speed*dt/(107+r.speed*.095))%1
- for(const item of r.items){
-  const dx=item.x-r.distance
-  if(item.kind==='bone'){
-   if(Math.abs(dx)<44&&Math.abs(item.height-r.height-32)<42){
-    item.taken=true;r.bones++
-    r.sparks.push({x:item.x,height:item.height,age:0})
+ if(r.height<=floor&&r.vy<=0){
+  if(!r.grounded)r.landing=.14
+  r.height=floor;r.vy=0;r.grounded=true;r.dashed=false
+  r.stride+=Math.abs(r.vx)*dt*.045
+  if(r.stomp){
+   r.stomp=false;r.wave=.32;r.hitX=r.x;r.hitY=floor
+   if(surface?.pad&&!surface.active){
+    surface.active=true;r.pads++
    }
-  }else if(item.kind==='branch'){
-   if(Math.abs(dx)<item.half+24&&!r.slide&&r.height<item.height)r.dead=true
-  }else if(item.kind==='thorns'){
-   if(Math.abs(dx)<item.half+20&&r.height<item.height)r.dead=true
-  }else if(Math.abs(dx)<48&&r.height<item.height-5)r.dead=true
+   r.enemies=r.enemies.filter(e=>Math.hypot(e.x-r.x,floor)>125)
+  }
+ }else r.grounded=false
+ for(const e of r.enemies){
+  e.x=e.home+90*Math.sin(r.time*1.9+e.home)
+  if(!r.hurt&&!r.stomp&&r.height<32&&Math.abs(e.x-r.x)<42){
+   r.health--;r.hurt=1.5;r.vy=430;r.grounded=false
+  }
  }
- for(const s of r.sparks)s.age+=dt
- r.sparks=r.sparks.filter(s=>s.age<.38)
- r.items=r.items.filter(i=>!i.taken&&i.x+(i.half||0)>r.distance-190)
+ for(const b of r.bones){
+  if(!b.taken&&Math.hypot(b.x-r.x,b.y-r.height-32)<40){
+   b.taken=true;r.score++
+  }
+ }
+ r.won=r.pads===3&&r.x>=finish&&r.grounded
+}
+const fenceX=1000,bench={x:145,y:0,w:535,h:96},fence={x:fenceX,y:0,w:54,h:290}
+function backyard(){
+ const r=newRun()
+ const crate=(x,y,w,mass)=>({x,y,w,h:96,mass,vx:0,vy:0})
+ return {...r,yard:true,platforms:[],bones:[],enemies:[],
+  crates:[crate(394,0,320,2),crate(288,96,118,1)],pushing:false}
+}
+function overlaps(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w}
+function moveCrates(r,dt){
+ const [base,top]=r.crates
+ // Integrate the lower body first. A resting load travels with its support.
+ const riding=top.y===base.h&&overlaps(top,base)&&!overlaps(top,bench)
+ const before=base.x
+ for(const b of r.crates){
+  const other=b===base?top:base
+  const drag=dt*580
+  b.vx-=Math.sign(b.vx)*Math.min(Math.abs(b.vx),drag)
+  let left=0,right=fence.x-b.w
+  if(b.y<other.y+other.h&&other.y<b.y+b.h){
+   if(b.x<other.x)right=other.x-b.w
+   else left=other.x+other.w
+  }
+  const x=b.x+b.vx*dt+(b===top&&riding?base.x-before:0)
+  b.x=Math.max(left,Math.min(right,x))
+  if(x!==b.x)b.vx=0
+  let floor=0
+  for(const s of [bench,other]){
+   if(b.y>=s.y+s.h&&overlaps(b,s))floor=Math.max(floor,s.y+s.h)
+  }
+  b.vy-=1800*dt
+  b.y=Math.max(floor,b.y+b.vy*dt)
+  if(b.y===floor)b.vy=0
+ }
+}
+function advanceYard(r,dt,dir){
+ r.time+=dt
+ for(const k of ['landing','grace','buffer'])r[k]=Math.max(0,r[k]-dt)
+ if(r.grounded)r.grace=.075
+ if(r.buffer&&r.grace){
+  r.buffer=r.grace=0;r.vy=655;r.grounded=false
+ }
+ if(dir)r.face=dir
+ r.vx+=Math.max(-2400*dt,Math.min(2400*dt,dir*280-r.vx))
+ r.pushing=false
+ const radius=42,old=r.height
+ let x=Math.max(48,r.x+r.vx*dt)
+ const solids=[...r.crates,fence]
+ for(const b of solids){
+  if(old>=b.y+b.h||old+68<=b.y)continue
+  const side=r.x<b.x+b.w/2?1:-1
+  const limit=side===1?b.x-radius:b.x+b.w+radius
+  if((x-limit)*side<=0)continue
+  if(b.mass&&dir===side&&r.grounded){
+   r.pushing=true
+   b.vx=side*Math.min(220/b.mass,Math.max(0,side*b.vx)+dt*2200/b.mass)
+  }
+  x=limit;r.vx=b.vx||0
+ }
+ moveCrates(r,dt)
+ r.x=x
+ r.vy-=1800*dt
+ r.height+=r.vy*dt
+ // The bench is one-way, but a crate above the dog stops a jump.
+ for(const b of r.crates){
+  if(old+68<=b.y&&r.height+68>b.y&&x+radius>b.x&&x-radius<b.x+b.w){
+   r.height=b.y-68;r.vy=0
+  }
+ }
+ let floor=0
+ for(const b of [bench,...solids]){
+  const h=b.y+b.h
+  if(old>=h&&x>=b.x-15&&x<=b.x+b.w+15)floor=Math.max(floor,h)
+ }
+ if(r.height<=floor&&r.vy<=0){
+  if(!r.grounded)r.landing=.14
+  r.height=floor;r.vy=0;r.grounded=true
+  r.stride+=(r.pushing?12:Math.abs(r.vx)*.045)*dt
+ }else r.grounded=false
+ r.won=r.x>fence.x+fence.w+radius&&r.grounded&&r.height===0
 }
